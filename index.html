@@ -1,0 +1,824 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark light" />
+<link rel="icon" href="data:," />
+<title>対面プレゼン字幕</title>
+<style>
+  * { box-sizing: border-box; }
+  :root{
+    --cap-size: 56px;
+    --bg:#050505; --fg:#ffffff; --interim:#a8a8a8; --dim:#8a8a8a;
+    --bar:rgba(22,22,24,.92); --bar-fg:#f2f2f2; --bar-border:rgba(255,255,255,.16);
+    --panel:#141416; --panel-fg:#f2f2f2; --panel-dim:#a3a3a3; --field:#1e1e21;
+    --accent:#3b82f6; --red:#e5484d; --green:#30a46c;
+  }
+  body.light{
+    --bg:#ffffff; --fg:#111111; --interim:#767676; --dim:#6f6f6f;
+    --bar:rgba(255,255,255,.94); --bar-fg:#161616; --bar-border:rgba(0,0,0,.14);
+    --panel:#f7f7f8; --panel-fg:#161616; --panel-dim:#5f5f5f; --field:#ffffff;
+  }
+  html,body{ height:100%; }
+  body{
+    margin:0; background:var(--bg); color:var(--fg);
+    font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Yu Gothic","Noto Sans JP",sans-serif;
+    overflow:hidden;
+    padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+    transition:background .25s ease, color .25s ease;
+  }
+  body.idle{ cursor:none; }
+  button{ font:inherit; cursor:pointer; min-height:2.5rem; }
+  button:focus-visible, input:focus-visible, textarea:focus-visible, summary:focus-visible{
+    outline:2px solid var(--accent); outline-offset:2px;
+  }
+
+  /* ---------- 字幕ステージ ---------- */
+  #stage{ position:fixed; inset:0; display:flex; flex-direction:column; }
+  #captionWrap{
+    flex:1; display:flex; flex-direction:column; justify-content:flex-end;
+    padding: 84px clamp(20px,6vw,96px) 128px;
+    min-height:0;
+  }
+  body.pos-center #captionWrap{ justify-content:center; padding-bottom:84px; }
+  #captionBox{
+    height: calc(min(var(--cap-size), 12.5vw) * 1.45 * 3);
+    overflow:hidden;
+    display:flex; flex-direction:column; justify-content:flex-end;
+    text-align:center;
+  }
+  #captionText{
+    font-size: min(var(--cap-size), 12.5vw);
+    font-weight:700; line-height:1.45; letter-spacing:.02em;
+    word-break:break-all; overflow-wrap:anywhere;
+  }
+  body:not(.light) #captionText{ text-shadow:0 2px 18px rgba(0,0,0,.65); }
+  #captionText .interim{ color:var(--interim); }
+  #placeholder{
+    text-align:center; color:var(--dim);
+    font-size:clamp(18px,3.4vw,30px); font-weight:600; line-height:1.7;
+  }
+  #placeholder small{ display:block; font-size:clamp(13px,2vw,17px); font-weight:500; margin-top:10px; }
+
+  /* ---------- 上部ステータス ---------- */
+  #topbar{
+    position:fixed; top:0; left:0; right:0; z-index:20;
+    display:flex; align-items:center; gap:12px;
+    padding:14px clamp(14px,3vw,28px);
+    transition:opacity .35s ease, transform .35s ease;
+  }
+  #statusPill{
+    display:inline-flex; align-items:center; gap:9px;
+    background:var(--bar); color:var(--bar-fg); border:1px solid var(--bar-border);
+    border-radius:999px; padding:8px 16px 8px 13px;
+    font-size:15px; font-weight:700; backdrop-filter:blur(10px);
+  }
+  #statusDot{ width:11px; height:11px; border-radius:50%; background:#777; flex:none; }
+  #statusPill.listening #statusDot{ background:var(--red); animation:pulse 1.4s ease-in-out infinite; }
+  #statusPill.starting #statusDot{ background:#f5a524; animation:pulse .8s ease-in-out infinite; }
+  #statusPill.error #statusDot{ background:var(--red); }
+  @keyframes pulse{ 0%,100%{opacity:1} 50%{opacity:.3} }
+  @media (prefers-reduced-motion: reduce){ #statusPill.listening #statusDot,#statusPill.starting #statusDot{ animation:none; } }
+  #levelWrap{
+    display:none; align-items:center; gap:8px;
+    background:var(--bar); color:var(--bar-fg); border:1px solid var(--bar-border);
+    border-radius:999px; padding:9px 14px; font-size:12px; font-weight:600;
+    backdrop-filter:blur(10px);
+  }
+  #levelWrap.on{ display:inline-flex; }
+  #levelTrack{ width:90px; height:8px; border-radius:99px; background:rgba(127,127,127,.35); overflow:hidden; }
+  #levelFill{ height:100%; width:0%; background:var(--green); border-radius:99px; transition:width .08s linear; }
+  #charCount{ margin-left:auto; color:var(--dim); font-size:13px; font-weight:600; }
+
+  /* ---------- エラーバナー ---------- */
+  #errorBanner{
+    position:fixed; z-index:30; top:66px; left:50%; transform:translateX(-50%);
+    width:min(680px, calc(100vw - 28px));
+    background:#2a1215; color:#ffd7d9; border:1px solid rgba(229,72,77,.55);
+    border-radius:14px; padding:14px 18px; font-size:15px; line-height:1.65;
+    display:none; box-shadow:0 12px 40px rgba(0,0,0,.45);
+  }
+  body.light #errorBanner{ background:#fff1f2; color:#7f1d22; }
+  #errorBanner.show{ display:block; }
+  #errorBanner strong{ display:block; font-size:16px; margin-bottom:2px; }
+  #errorClose{
+    float:right; background:none; border:none; color:inherit;
+    font-size:20px; line-height:1; padding:2px 6px; min-height:2rem; min-width:2rem;
+  }
+
+  /* ---------- 操作バー ---------- */
+  #controlBar{
+    position:fixed; z-index:20; left:50%; bottom:calc(18px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    transform:translateX(-50%);
+    display:flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:center;
+    width:max-content; max-width:calc(100vw - 20px);
+    background:var(--bar); color:var(--bar-fg); border:1px solid var(--bar-border);
+    border-radius:20px; padding:9px;
+    box-shadow:0 14px 44px rgba(0,0,0,.4); backdrop-filter:blur(12px);
+    transition:opacity .35s ease, transform .35s ease;
+  }
+  body.idle #topbar, body.idle #controlBar{ opacity:0; pointer-events:none; }
+  body.idle #controlBar{ transform:translateX(-50%) translateY(14px); }
+  body.idle #topbar{ transform:translateY(-10px); }
+  .barBtn{
+    border:1px solid transparent; background:transparent; color:var(--bar-fg);
+    border-radius:13px; padding:10px 16px; font-size:15px; font-weight:700;
+    display:inline-flex; align-items:center; gap:8px; white-space:nowrap;
+  }
+  .barBtn:hover{ background:rgba(127,127,127,.18); }
+  .barBtn[aria-pressed="true"]{ background:rgba(59,130,246,.22); border-color:rgba(59,130,246,.5); }
+  #startBtn{ background:var(--fg); color:var(--bg); padding:11px 24px; font-size:16px; }
+  #startBtn:hover{ opacity:.88; background:var(--fg); }
+  #startBtn.listening{ background:var(--red); color:#fff; }
+  #startBtn:disabled{ opacity:.45; cursor:not-allowed; }
+  .barBtn svg{ width:19px; height:19px; flex:none; }
+
+  /* ---------- 設定パネル ---------- */
+  #panel{
+    position:fixed; z-index:40; top:0; right:0; bottom:0;
+    width:min(400px, 94vw);
+    background:var(--panel); color:var(--panel-fg);
+    border-left:1px solid var(--bar-border);
+    box-shadow:-18px 0 50px rgba(0,0,0,.35);
+    transform:translateX(105%);
+    transition:transform .3s ease;
+    overflow-y:auto; overscroll-behavior:contain;
+    padding:20px 20px calc(28px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+  }
+  #panel.open{ transform:none; }
+  #panel[hidden]{ display:none; }
+  #panel h2{ font-size:19px; margin:0; }
+  .panelHead{ display:flex; align-items:center; justify-content:space-between; margin-bottom:6px; }
+  #panelClose{ background:none; border:none; color:var(--panel-fg); font-size:24px; padding:4px 10px; min-width:2.5rem; }
+  .group{ padding:18px 0; border-bottom:1px solid var(--bar-border); }
+  .group:last-child{ border-bottom:none; }
+  .group h3{ font-size:15px; margin:0 0 4px; }
+  .group p.hint{ font-size:13px; color:var(--panel-dim); line-height:1.65; margin:0 0 12px; }
+  .row{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .row label{ font-size:14px; font-weight:600; }
+  input[type="range"]{ flex:1; min-width:140px; accent-color:var(--accent); min-height:2.5rem; }
+  #fontSizeVal{ font-variant-numeric:tabular-nums; font-weight:700; min-width:58px; text-align:right; }
+  .seg{ display:inline-flex; border:1px solid var(--bar-border); border-radius:12px; overflow:hidden; }
+  .seg button{
+    background:transparent; color:var(--panel-fg); border:none;
+    padding:9px 16px; font-size:14px; font-weight:700;
+  }
+  .seg button[aria-pressed="true"]{ background:var(--accent); color:#fff; }
+  textarea{
+    width:100%; background:var(--field); color:var(--panel-fg);
+    border:1px solid var(--bar-border); border-radius:12px;
+    padding:11px 13px; font:inherit; font-size:14px; line-height:1.7;
+    resize:vertical;
+  }
+  #dictInput{ min-height:104px; }
+  #transcript{ min-height:150px; }
+  .panelBtn{
+    border:1px solid var(--bar-border); background:var(--field); color:var(--panel-fg);
+    border-radius:11px; padding:9px 15px; font-size:14px; font-weight:700;
+  }
+  .panelBtn:hover{ border-color:var(--accent); }
+  .panelBtn.danger:hover{ border-color:var(--red); color:var(--red); }
+  details.help summary{
+    font-size:15px; font-weight:700; cursor:pointer; padding:6px 0;
+    list-style-position:outside;
+  }
+  details.help .helpBody{ font-size:14px; line-height:1.85; color:var(--panel-fg); }
+  details.help ol, details.help ul{ margin:8px 0; padding-left:1.35em; }
+  details.help li{ margin:5px 0; }
+  details.help .note{
+    background:rgba(245,165,36,.13); border:1px solid rgba(245,165,36,.45);
+    border-radius:11px; padding:10px 13px; margin-top:12px; font-size:13.5px; line-height:1.75;
+  }
+  kbd{
+    background:var(--field); border:1px solid var(--bar-border); border-bottom-width:2px;
+    border-radius:6px; padding:1px 7px; font-family:inherit; font-size:12.5px; font-weight:700;
+  }
+  #toast{
+    position:fixed; z-index:50; left:50%; bottom:calc(96px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    transform:translateX(-50%) translateY(8px);
+    background:var(--bar); color:var(--bar-fg); border:1px solid var(--bar-border);
+    border-radius:999px; padding:10px 20px; font-size:14px; font-weight:700;
+    opacity:0; pointer-events:none; transition:opacity .25s ease, transform .25s ease;
+    max-width:calc(100vw - 32px); text-align:center;
+  }
+  #toast.show{ opacity:1; transform:translateX(-50%); }
+
+  @media (max-width:640px){
+    #captionWrap{ padding:76px 18px 168px; }
+    body.pos-center #captionWrap{ padding-bottom:76px; }
+    .barBtn{ padding:10px 12px; font-size:14px; }
+    #startBtn{ padding:11px 18px; }
+    #charCount{ display:none; }
+    #levelTrack{ width:56px; }
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="captionWrap">
+    <div id="placeholder">
+      「字幕を開始」を押して、話してください
+      <small>PCの内蔵マイクで拾います。PCは話者の正面50cm〜1mに置いてください。</small>
+    </div>
+    <div id="captionBox" aria-live="polite" hidden><div id="captionText"></div></div>
+  </div>
+</div>
+
+<header id="topbar">
+  <span id="statusPill"><span id="statusDot"></span><span id="statusText">停止中</span></span>
+  <span id="levelWrap" title="マイク入力レベル"><span>マイク</span><span id="levelTrack"><span id="levelFill" style="display:block"></span></span></span>
+  <span id="charCount"></span>
+</header>
+
+<div id="errorBanner" role="alert">
+  <button id="errorClose" aria-label="閉じる">×</button>
+  <strong id="errorTitle"></strong>
+  <span id="errorBody"></span>
+</div>
+
+<nav id="controlBar" aria-label="字幕の操作">
+  <button id="startBtn" type="button">▶ 字幕を開始</button>
+  <button id="pipBtn" class="barBtn" type="button" title="PowerPointの上に字幕バーだけを浮かせます">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="14" rx="2"/><rect x="10" y="12" width="8" height="4" rx="1" fill="currentColor" stroke="none"/></svg>
+    字幕バーを浮かせる
+  </button>
+  <button id="fsBtn" class="barBtn" type="button">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+    全画面
+  </button>
+  <button id="testBtn" class="barBtn" type="button" aria-pressed="false">表示テスト</button>
+  <button id="panelBtn" class="barBtn" type="button" aria-expanded="false">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg>
+    設定・全文
+  </button>
+</nav>
+
+<aside id="panel" aria-label="設定と文字起こし全文" hidden>
+  <div class="panelHead">
+    <h2>設定・文字起こし</h2>
+    <button id="panelClose" aria-label="パネルを閉じる">×</button>
+  </div>
+
+  <section class="group">
+    <h3>字幕の見た目</h3>
+    <p class="hint">会場の一番後ろの席から読める大きさに合わせてください。</p>
+    <div class="row">
+      <label for="fontSize">文字サイズ</label>
+      <input id="fontSize" type="range" min="28" max="100" step="2" value="56" />
+      <span id="fontSizeVal">56px</span>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <label>背景</label>
+      <span class="seg" role="group" aria-label="背景色">
+        <button id="bgBlack" type="button" aria-pressed="true">黒背景</button>
+        <button id="bgWhite" type="button" aria-pressed="false">白背景</button>
+      </span>
+      <label style="margin-left:6px">位置</label>
+      <span class="seg" role="group" aria-label="字幕の位置">
+        <button id="posBottom" type="button" aria-pressed="true">下部</button>
+        <button id="posCenter" type="button" aria-pressed="false">中央</button>
+      </span>
+    </div>
+  </section>
+
+  <section class="group">
+    <h3>単語置換辞書</h3>
+    <p class="hint">固有名詞が誤認識されるときに使います。1行に1つ、「聞き取り=正しい表記」の形で入力してください。字幕と全文の両方に反映されます。</p>
+    <textarea id="dictInput" placeholder="例：&#10;あどばんすとめでぃあ=アドバンスト・メディア&#10;すくらいぶあしすと=ScribeAssist&#10;ぷろぼくすと=ProVoXT" aria-label="単語置換辞書"></textarea>
+  </section>
+
+  <section class="group">
+    <h3>文字起こし全文</h3>
+    <p class="hint" id="transcriptHint">確定した文がここにたまります。</p>
+    <textarea id="transcript" readonly placeholder="まだ文字起こしはありません" aria-label="文字起こし全文"></textarea>
+    <div class="row" style="margin-top:12px">
+      <button id="copyBtn" class="panelBtn" type="button">全文をコピー</button>
+      <button id="downloadBtn" class="panelBtn" type="button">.txtで保存</button>
+      <button id="clearBtn" class="panelBtn danger" type="button">字幕を消去</button>
+    </div>
+  </section>
+
+  <section class="group">
+    <details class="help" id="helpDetails">
+      <summary>使い方</summary>
+      <div class="helpBody">
+        <p><strong>準備</strong></p>
+        <ol>
+          <li>このページを <strong>Chrome か Edge</strong> で開きます（Safari・Firefoxでは音声認識が使えません）。</li>
+          <li>PCは話者の<strong>正面50cm〜1m</strong>に置きます。ピンマイクがなくても、PC内蔵マイクで拾えます。スクリーンを振り返って背を向けて話すと声が遠ざかり、字幕が欠けます。</li>
+          <li>「字幕を開始」を押し、マイクの使用を許可します。画面上部のマイクメーターが声に合わせて動けば拾えています。</li>
+        </ol>
+        <p><strong>スクリーンへの出し方（どちらか）</strong></p>
+        <ul>
+          <li><strong>拡張画面で全画面：</strong>プロジェクターを「拡張」表示にして、この字幕画面をプロジェクター側へ移し「全画面」にします。スライドは手元の画面に出します。</li>
+          <li><strong>PowerPointに重ねる：</strong>「字幕バーを浮かせる」を押すと、字幕バーだけの小さい窓が常に最前面に浮きます。そのままPowerPointのスライドショーを開始し、バーを画面下部に置いてください（対応ブラウザのみ）。</li>
+        </ul>
+        <p><strong>うまく出ないとき</strong></p>
+        <ul>
+          <li>文を短く区切って少し間を置くと、確定が速くなります。</li>
+          <li>固有名詞・数字はスライドにも書いておくと安全です。誤認識が続く単語は上の単語置換辞書へ。</li>
+          <li>質疑応答では質問者の声を拾いにくいので、質問を復唱してから答えると字幕にも残ります。</li>
+          <li>操作バーはマウスを止めると自動で隠れます。動かすと戻ります。</li>
+        </ul>
+        <p>ショートカット：<kbd>Space</kbd> 開始/停止　<kbd>F</kbd> 全画面　<kbd>C</kbd> 字幕消去</p>
+        <div class="note">
+          音声認識にはインターネット接続が必要です。マイクの音声はブラウザ（Chrome / Edge）の音声認識サービスへ送られて文字化されます。機密性の高い内容を話す場合は、その点をご承知おきください。
+        </div>
+      </div>
+    </details>
+  </section>
+</aside>
+
+<div id="toast" role="status"></div>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var startBtn=$("startBtn"), statusPill=$("statusPill"), statusText=$("statusText"),
+      captionBox=$("captionBox"), captionText=$("captionText"), placeholder=$("placeholder"),
+      errorBanner=$("errorBanner"), errorTitle=$("errorTitle"), errorBody=$("errorBody"),
+      panel=$("panel"), panelBtn=$("panelBtn"), toastEl=$("toast"),
+      levelWrap=$("levelWrap"), levelFill=$("levelFill"), charCount=$("charCount"),
+      dictInput=$("dictInput"), transcriptEl=$("transcript");
+
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var recognition = null;
+  var wantListening = false;   // ユーザーが開始状態を望んでいるか
+  var isListening = false;
+  var restartTimer = null;
+  var networkErrorCount = 0;
+  var finals = [];             // 確定文（表示用、直近のみ保持）
+  var interim = "";            // 認識中
+  var transcriptLines = [];    // 全文
+  var pipWindow = null, pipCaption = null;
+
+  /* ---------- 単語置換 ---------- */
+  function dictionary(){
+    var pairs = [];
+    dictInput.value.split(/\n/).forEach(function(line){
+      var m = line.split(/[=＝]/);
+      if (m.length >= 2){
+        var from = m[0].trim(), to = m.slice(1).join("=").trim();
+        if (from && to) pairs.push([from, to]);
+      }
+    });
+    pairs.sort(function(a,b){ return b[0].length - a[0].length; });
+    return pairs;
+  }
+  function applyDict(text){
+    if (!text) return text;
+    dictionary().forEach(function(p){ text = text.split(p[0]).join(p[1]); });
+    return text;
+  }
+  dictInput.addEventListener("input", render);
+
+  /* ---------- 表示 ---------- */
+  function esc(s){
+    return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  }
+  function captionHTML(){
+    var finalText = finals.join("");
+    if (finalText.length > 220) finalText = finalText.slice(-220);
+    var html = esc(applyDict(finalText));
+    if (interim) html += '<span class="interim">' + esc(applyDict(interim)) + "</span>";
+    return html;
+  }
+  function render(){
+    var has = finals.length > 0 || interim.length > 0;
+    placeholder.hidden = has;
+    captionBox.hidden = !has;
+    if (has) captionText.innerHTML = captionHTML();
+    var total = transcriptLines.join("").length;
+    charCount.textContent = total ? ("文字起こし " + total.toLocaleString() + "字") : "";
+    syncPip();
+  }
+  function syncPip(){
+    if (!pipWindow || pipWindow.closed || !pipCaption) return;
+    var light = document.body.classList.contains("light");
+    pipWindow.document.body.style.background = light ? "#ffffff" : "#050505";
+    pipCaption.style.color = light ? "#111111" : "#ffffff";
+    var size = parseInt(getComputedStyle(document.documentElement).getPropertyValue("--cap-size"), 10) || 56;
+    pipCaption.style.fontSize = Math.max(24, Math.round(size * 0.72)) + "px";
+    var has = finals.length > 0 || interim.length > 0;
+    if (has){
+      pipCaption.innerHTML = captionHTML().replace(/class="interim"/g,
+        'style="color:' + (light ? "#767676" : "#a8a8a8") + '"');
+    } else {
+      pipCaption.innerHTML = '<span style="color:' + (light ? "#767676" : "#8a8a8a") +
+        ';font-size:.55em;font-weight:600">話すとここに字幕が出ます</span>';
+    }
+  }
+  function setStatus(kind, text){
+    statusPill.className = kind;
+    statusText.textContent = text;
+  }
+  var toastTimer = null;
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove("show"); }, 3200);
+  }
+  function showError(title, body){
+    errorTitle.textContent = title;
+    errorBody.textContent = body;
+    errorBanner.classList.add("show");
+  }
+  function hideError(){ errorBanner.classList.remove("show"); }
+  $("errorClose").addEventListener("click", hideError);
+
+  /* ---------- マイクレベルメーター ---------- */
+  var micStream = null, audioCtx = null, analyser = null, levelRaf = null;
+  function startLevelMeter(){
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function(stream){
+      micStream = stream;
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      audioCtx = new AC();
+      var src = audioCtx.createMediaStreamSource(stream);
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 512;
+      src.connect(analyser);
+      levelWrap.classList.add("on");
+      var data = new Uint8Array(analyser.fftSize);
+      var tick = function(){
+        if (!analyser) return;
+        analyser.getByteTimeDomainData(data);
+        var sum = 0;
+        for (var i = 0; i < data.length; i++){
+          var v = (data[i] - 128) / 128;
+          sum += v * v;
+        }
+        var rms = Math.sqrt(sum / data.length);
+        var pct = Math.min(100, Math.round(rms * 320));
+        levelFill.style.width = pct + "%";
+        levelFill.style.background = pct > 85 ? "#e5484d" : (pct > 8 ? "#30a46c" : "#8a8a8a");
+        levelRaf = requestAnimationFrame(tick);
+      };
+      tick();
+    }).catch(function(){ /* メーターが出なくても字幕は動く */ });
+  }
+  function stopLevelMeter(){
+    if (levelRaf) cancelAnimationFrame(levelRaf);
+    levelRaf = null; analyser = null;
+    if (micStream){ micStream.getTracks().forEach(function(t){ t.stop(); }); micStream = null; }
+    if (audioCtx){ audioCtx.close().catch(function(){}); audioCtx = null; }
+    levelWrap.classList.remove("on");
+    levelFill.style.width = "0%";
+  }
+
+  /* ---------- 音声認識 ---------- */
+  function buildRecognition(){
+    var rec = new SR();
+    rec.lang = "ja-JP";
+    rec.continuous = true;
+    rec.interimResults = true;
+    rec.maxAlternatives = 1;
+
+    rec.onstart = function(){
+      isListening = true;
+      setStatus("listening", "認識中 — 話してください");
+    };
+    rec.onresult = function(event){
+      networkErrorCount = 0;
+      var interimNow = "";
+      for (var i = event.resultIndex; i < event.results.length; i++){
+        var res = event.results[i];
+        var text = res[0].transcript;
+        if (res.isFinal){
+          var clean = text.trim();
+          if (clean){
+            if (!/[。！？!?]$/.test(clean)) clean += "。";
+            finals.push(clean);
+            if (finals.length > 6) finals = finals.slice(-6);
+            transcriptLines.push(applyDict(clean));
+            transcriptEl.value = transcriptLines.join("\n");
+            transcriptEl.scrollTop = transcriptEl.scrollHeight;
+          }
+        } else {
+          interimNow += text;
+        }
+      }
+      interim = interimNow;
+      render();
+    };
+    rec.onerror = function(event){
+      var err = event.error;
+      if (err === "no-speech" || err === "aborted"){
+        return; // onend の自動再開に任せる
+      }
+      if (err === "not-allowed" || err === "service-not-allowed"){
+        wantListening = false;
+        setStatus("error", "マイクが使えません");
+        showError("マイクの使用が許可されていません",
+          "ブラウザのアドレスバー左のアイコンから、このサイトのマイクを「許可」にしてから、もう一度「字幕を開始」を押してください。Windowsの「設定 → プライバシー → マイク」でブラウザのアクセスがオンになっているかも確認してください。");
+        updateStartBtn();
+      } else if (err === "audio-capture"){
+        wantListening = false;
+        setStatus("error", "マイクが見つかりません");
+        showError("マイクが見つかりません",
+          "PCの内蔵マイクが有効か、Windowsの「設定 → システム → サウンド → 入力」で入力デバイスが選ばれているか確認してください。");
+        updateStartBtn();
+      } else if (err === "network"){
+        networkErrorCount++;
+        if (networkErrorCount >= 3){
+          wantListening = false;
+          setStatus("error", "ネットワークエラー");
+          showError("音声認識サービスに接続できません",
+            "音声認識にはインターネット接続が必要です。Wi-Fiや有線接続を確認してから、もう一度「字幕を開始」を押してください。会場のネットワークで制限されている場合は、スマートフォンのテザリングも試してください。");
+          updateStartBtn();
+        }
+        // 1〜2回目は onend の自動再開で復帰を試みる
+      } else if (err === "language-not-supported"){
+        wantListening = false;
+        setStatus("error", "日本語に対応していません");
+        showError("このブラウザは日本語の音声認識に対応していません",
+          "Chrome か Edge の最新版で開き直してください。");
+        updateStartBtn();
+      }
+    };
+    rec.onend = function(){
+      isListening = false;
+      interim = "";
+      render();
+      if (wantListening){
+        // 無音などで止まっても自動で再開する
+        setStatus("starting", "再開しています…");
+        clearTimeout(restartTimer);
+        restartTimer = setTimeout(function(){
+          if (!wantListening) return;
+          try { rec.start(); }
+          catch(e){ /* すでに開始済みなら無視 */ }
+        }, 300);
+      } else {
+        if (statusPill.className !== "error") setStatus("", "停止中");
+        stopLevelMeter();
+      }
+    };
+    return rec;
+  }
+
+  function updateStartBtn(){
+    if (wantListening){
+      startBtn.textContent = "■ 字幕を停止";
+      startBtn.classList.add("listening");
+    } else {
+      startBtn.textContent = "▶ 字幕を開始";
+      startBtn.classList.remove("listening");
+    }
+  }
+  function startListening(){
+    if (!SR){
+      showError("このブラウザでは音声認識が使えません",
+        "Chrome か Edge で開き直してください。Safari・FirefoxはWeb Speech APIの音声認識に対応していません。見た目の確認だけなら「表示テスト」が使えます。");
+      return;
+    }
+    stopTest();
+    hideError();
+    networkErrorCount = 0;
+    wantListening = true;
+    if (!recognition) recognition = buildRecognition();
+    setStatus("starting", "マイクを起動しています…");
+    updateStartBtn();
+    try { recognition.start(); } catch(e){ /* 開始済み */ }
+    startLevelMeter();
+    wake();
+  }
+  function stopListening(){
+    wantListening = false;
+    clearTimeout(restartTimer);
+    if (recognition && isListening){
+      try { recognition.stop(); } catch(e){}
+    }
+    interim = "";
+    setStatus("", "停止中");
+    updateStartBtn();
+    stopLevelMeter();
+    render();
+  }
+  startBtn.addEventListener("click", function(){
+    if (wantListening) stopListening(); else startListening();
+  });
+  if (!SR){
+    setStatus("error", "音声認識 非対応ブラウザ");
+    showError("このブラウザでは音声認識が使えません",
+      "Chrome か Edge で開き直してください。Safari・FirefoxはWeb Speech APIの音声認識に対応していません。見た目の確認だけなら「表示テスト」が使えます。");
+  }
+
+  /* ---------- 表示テスト ---------- */
+  var testBtn = $("testBtn"), testTimer = null, testRunning = false;
+  var sampleSentences = [
+    "本日はお集まりいただき、ありがとうございます。",
+    "まず、今年度の取り組みについてご説明します。",
+    "参加者は昨年の2倍、およそ300名になりました。",
+    "次に、来期の計画と目標をお話しします。",
+    "ご質問があれば、最後にお受けします。"
+  ];
+  function stopTest(){
+    testRunning = false;
+    clearTimeout(testTimer);
+    testBtn.setAttribute("aria-pressed", "false");
+    testBtn.textContent = "表示テスト";
+  }
+  function runTest(){
+    if (wantListening) stopListening();
+    hideError();
+    testRunning = true;
+    testBtn.setAttribute("aria-pressed", "true");
+    testBtn.textContent = "テスト停止";
+    setStatus("starting", "表示テスト中（マイクは使っていません）");
+    var si = 0;
+    var nextSentence = function(){
+      if (!testRunning) return;
+      if (si >= sampleSentences.length){
+        stopTest();
+        setStatus("", "停止中");
+        toast("表示テストが終わりました。文字サイズや背景を調整してみてください。");
+        return;
+      }
+      var sentence = sampleSentences[si++];
+      var ci = 0;
+      var typeChar = function(){
+        if (!testRunning) return;
+        ci += 2;
+        if (ci < sentence.length){
+          interim = sentence.slice(0, ci);
+          render();
+          testTimer = setTimeout(typeChar, 90);
+        } else {
+          interim = "";
+          finals.push(sentence);
+          if (finals.length > 6) finals = finals.slice(-6);
+          render();
+          testTimer = setTimeout(nextSentence, 1100);
+        }
+      };
+      typeChar();
+    };
+    nextSentence();
+  }
+  testBtn.addEventListener("click", function(){
+    if (testRunning){ stopTest(); setStatus("", "停止中"); interim = ""; render(); }
+    else runTest();
+  });
+
+  /* ---------- 浮かせる字幕バー（Document Picture-in-Picture） ---------- */
+  $("pipBtn").addEventListener("click", function(){
+    if (pipWindow && !pipWindow.closed){
+      pipWindow.focus();
+      return;
+    }
+    if (!("documentPictureInPicture" in window)){
+      showError("このブラウザでは字幕バーを浮かせられません",
+        "浮かせる字幕バーは Chrome / Edge の新しいバージョンで使えます。代わりに、プロジェクターを「拡張」表示にして、この字幕画面をプロジェクター側で「全画面」表示する方法をお使いください。");
+      return;
+    }
+    window.documentPictureInPicture.requestWindow({ width: 960, height: 210 }).then(function(win){
+      pipWindow = win;
+      var doc = win.document;
+      doc.title = "字幕バー";
+      doc.body.style.cssText = "margin:0;height:100vh;display:flex;flex-direction:column;justify-content:flex-end;" +
+        "padding:14px 36px 20px;box-sizing:border-box;overflow:hidden;background:#050505;" +
+        'font-family:"Hiragino Kaku Gothic ProN","Yu Gothic UI","Noto Sans JP",sans-serif;';
+      pipCaption = doc.createElement("div");
+      pipCaption.style.cssText = "font-weight:700;line-height:1.45;letter-spacing:.02em;text-align:center;" +
+        "word-break:break-all;overflow-wrap:anywhere;color:#fff;";
+      doc.body.appendChild(pipCaption);
+      win.addEventListener("pagehide", function(){
+        pipWindow = null; pipCaption = null;
+      });
+      syncPip();
+      toast("字幕バーを浮かせました。PowerPointのスライドショーを開始し、バーを画面下部へ置いてください。");
+    }).catch(function(){
+      showError("字幕バーを開けませんでした",
+        "ブラウザが小さい窓を開くことを許可していない可能性があります。Chrome / Edge で開き直すか、プロジェクターを「拡張」表示にして字幕画面を「全画面」で出す方法をお使いください。");
+    });
+  });
+
+  /* ---------- 全画面 ---------- */
+  function toggleFullscreen(){
+    if (document.fullscreenElement){
+      document.exitFullscreen().catch(function(){});
+    } else {
+      document.documentElement.requestFullscreen().catch(function(){
+        toast("全画面にできませんでした。ブラウザの表示設定を確認してください。");
+      });
+    }
+  }
+  $("fsBtn").addEventListener("click", toggleFullscreen);
+
+  /* ---------- 設定パネル ---------- */
+  var panelHideTimer = null;
+  function setPanel(open){
+    panelBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    clearTimeout(panelHideTimer);
+    if (open){
+      panel.hidden = false;
+      requestAnimationFrame(function(){ requestAnimationFrame(function(){
+        panel.classList.add("open");
+      }); });
+      wake(true);
+    } else {
+      panel.classList.remove("open");
+      panelHideTimer = setTimeout(function(){ panel.hidden = true; }, 320);
+    }
+  }
+  panelBtn.addEventListener("click", function(){ setPanel(!panel.classList.contains("open")); });
+  $("panelClose").addEventListener("click", function(){ setPanel(false); });
+
+  var fontSize = $("fontSize"), fontSizeVal = $("fontSizeVal");
+  fontSize.addEventListener("input", function(){
+    document.documentElement.style.setProperty("--cap-size", fontSize.value + "px");
+    fontSizeVal.textContent = fontSize.value + "px";
+    syncPip();
+  });
+  function segPair(a, b, fn){
+    a.addEventListener("click", function(){ a.setAttribute("aria-pressed","true"); b.setAttribute("aria-pressed","false"); fn(true); });
+    b.addEventListener("click", function(){ b.setAttribute("aria-pressed","true"); a.setAttribute("aria-pressed","false"); fn(false); });
+  }
+  segPair($("bgBlack"), $("bgWhite"), function(isBlack){
+    document.body.classList.toggle("light", !isBlack);
+    syncPip();
+  });
+  segPair($("posBottom"), $("posCenter"), function(isBottom){
+    document.body.classList.toggle("pos-center", !isBottom);
+  });
+
+  /* ---------- 全文コピー / 保存 / 消去 ---------- */
+  $("copyBtn").addEventListener("click", function(){
+    var text = transcriptEl.value.trim();
+    if (!text){ toast("まだ文字起こしがありません。"); return; }
+    var done = function(){ toast("文字起こし全文をコピーしました。"); };
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done).catch(function(){ fallbackCopy(); });
+    } else fallbackCopy();
+    function fallbackCopy(){
+      transcriptEl.focus(); transcriptEl.select();
+      try { document.execCommand("copy"); done(); }
+      catch(e){ toast("コピーできませんでした。全文を選択して手動でコピーしてください。"); }
+    }
+  });
+  $("downloadBtn").addEventListener("click", function(){
+    var text = transcriptEl.value.trim();
+    if (!text){ toast("まだ文字起こしがありません。"); return; }
+    var now = new Date();
+    var pad = function(n){ return (n < 10 ? "0" : "") + n; };
+    var name = "字幕-" + now.getFullYear() + pad(now.getMonth()+1) + pad(now.getDate()) +
+               "-" + pad(now.getHours()) + pad(now.getMinutes()) + ".txt";
+    var blob = new Blob(["\uFEFF" + text + "\n"], { type: "text/plain;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
+    toast(name + " を保存しました。");
+  });
+  function clearCaptions(){
+    finals = []; interim = ""; transcriptLines = [];
+    transcriptEl.value = "";
+    render();
+    toast("字幕と文字起こしを消去しました。");
+  }
+  $("clearBtn").addEventListener("click", clearCaptions);
+
+  /* ---------- 操作バーの自動非表示 ---------- */
+  var idleTimer = null;
+  function wake(keep){
+    document.body.classList.remove("idle");
+    clearTimeout(idleTimer);
+    if (keep) return;
+    idleTimer = setTimeout(function(){
+      if (panel.classList.contains("open")) return;
+      if (document.activeElement && document.activeElement.closest &&
+          document.activeElement.closest("#controlBar,#topbar")) return;
+      document.body.classList.add("idle");
+    }, 3500);
+  }
+  ["mousemove","touchstart","pointerdown"].forEach(function(ev){
+    document.addEventListener(ev, function(){ wake(); }, { passive: true });
+  });
+  wake();
+
+  /* ---------- キーボード ---------- */
+  document.addEventListener("keydown", function(e){
+    var t = e.target;
+    if (t && (t.tagName === "TEXTAREA" || t.tagName === "INPUT" || t.isContentEditable)) return;
+    if (e.code === "Space"){
+      e.preventDefault();
+      if (wantListening) stopListening(); else startListening();
+    } else if (e.key === "f" || e.key === "F"){
+      toggleFullscreen();
+    } else if (e.key === "c" || e.key === "C"){
+      clearCaptions();
+    }
+    wake();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
