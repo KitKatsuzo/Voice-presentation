@@ -35,7 +35,21 @@
   }
 
   /* ---------- 字幕ステージ ---------- */
-  #stage{ position:fixed; inset:0; display:flex; flex-direction:column; }
+  :root{ --panel-w: min(400px, 94vw); }
+  #stage{
+    position:fixed; inset:0; display:flex; flex-direction:column;
+    container-type:inline-size;
+    transition:right .3s ease, bottom .3s ease;
+  }
+  /* 設定パネルを開いたら字幕領域を縮め、字幕が覆われないようにする */
+  body.panel-open #stage{ right:var(--panel-w); }
+  body.panel-open #topbar{ right:var(--panel-w); }
+  body.panel-open #controlBar{
+    left:calc((100vw - var(--panel-w)) / 2);
+    max-width:calc(100vw - var(--panel-w) - 20px);
+  }
+  body.panel-open #toast{ left:calc((100vw - var(--panel-w)) / 2); }
+  body.panel-open #errorBanner{ left:calc((100vw - var(--panel-w)) / 2); }
   #captionWrap{
     flex:1; display:flex; flex-direction:column; justify-content:flex-end;
     padding: 84px clamp(20px,6vw,96px) 128px;
@@ -47,29 +61,63 @@
   body.align-right #captionBox, body.align-right #placeholder{ text-align:right; }
   #captionBox{
     height: calc(min(var(--cap-size), 12.5vw) * 1.45 * 3);
+    height: calc(min(var(--cap-size), 12.5cqw) * 1.45 * 3);
     overflow:hidden;
     display:flex; flex-direction:column; justify-content:flex-end;
     text-align:center;
   }
   #captionText{
     font-size: min(var(--cap-size), 12.5vw);
+    font-size: min(var(--cap-size), 12.5cqw);
     font-weight:700; line-height:1.45; letter-spacing:.02em;
-    word-break:break-all; overflow-wrap:anywhere;
+    /* 折り返しは文節・単語単位（.seg の境界）でのみ起こす */
+    word-break:normal; overflow-wrap:normal; line-break:strict;
+  }
+  /* 文節・単語のかたまり。途中では折り返さない（行幅を超える長さのときだけ内部で折る） */
+  #captionText .seg{
+    display:inline-block; max-width:100%;
+    overflow-wrap:anywhere; word-break:break-all;
+    line-height:inherit; vertical-align:top;
   }
   body:not(.light) #captionText{ text-shadow:0 2px 18px rgba(0,0,0,.65); }
   #captionText .interim{ color:var(--interim); }
   #placeholder{
     text-align:center; color:var(--dim);
     font-size:clamp(18px,3.4vw,30px); font-weight:600; line-height:1.7;
+    margin:auto; max-width:780px; width:100%;
   }
   #placeholder small{ display:block; font-size:clamp(13px,2vw,17px); font-weight:500; margin-top:10px; }
+  #placeholder h1{
+    color:var(--fg); margin:0 0 14px;
+    font-size:clamp(34px,6vw,58px); font-weight:800; line-height:1.25; letter-spacing:.02em;
+  }
+  #placeholder .lead{
+    color:var(--fg); opacity:.92; margin:0 auto;
+    font-size:clamp(16px,2.6vw,22px); font-weight:600; line-height:1.75; max-width:680px;
+  }
+  #placeholder .introNote{
+    margin:16px auto 0; max-width:640px;
+    font-size:clamp(13px,2vw,16px); font-weight:500; line-height:1.8;
+  }
+  #placeholder .introBtns{
+    display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:22px;
+  }
+  .introBtn{
+    border:1px solid var(--bar-border); background:var(--bar); color:var(--bar-fg);
+    border-radius:13px; padding:11px 20px; font-size:15px; font-weight:700;
+  }
+  .introBtn:hover{ border-color:var(--accent); }
+  #placeholder .compactPrompt{ display:none; }
+  /* 一度始めた後は、字幕消去で大きな初期画面に戻らない */
+  body.started #placeholder .intro{ display:none; }
+  body.started #placeholder .compactPrompt{ display:block; }
 
   /* ---------- 上部ステータス ---------- */
   #topbar{
     position:fixed; top:0; left:0; right:0; z-index:20;
     display:flex; align-items:center; gap:12px;
     padding:14px clamp(14px,3vw,28px);
-    transition:opacity .35s ease, transform .35s ease;
+    transition:opacity .35s ease, transform .35s ease, right .3s ease;
   }
   #statusPill{
     display:inline-flex; align-items:center; gap:9px;
@@ -96,7 +144,7 @@
 
   /* ---------- エラーバナー ---------- */
   #errorBanner{
-    position:fixed; z-index:30; top:66px; left:50%; transform:translateX(-50%);
+    position:fixed; z-index:30; top:128px; left:50%; transform:translateX(-50%);
     width:min(680px, calc(100vw - 28px));
     background:#2a1215; color:#ffd7d9; border:1px solid rgba(229,72,77,.55);
     border-radius:14px; padding:14px 18px; font-size:15px; line-height:1.65;
@@ -119,7 +167,7 @@
     background:var(--bar); color:var(--bar-fg); border:1px solid var(--bar-border);
     border-radius:20px; padding:9px;
     box-shadow:0 14px 44px rgba(0,0,0,.4); backdrop-filter:blur(12px);
-    transition:opacity .35s ease, transform .35s ease;
+    transition:opacity .35s ease, transform .35s ease, left .3s ease, max-width .3s ease;
   }
   body.idle #topbar, body.idle #controlBar{ opacity:0; pointer-events:none; }
   body.idle #controlBar{ transform:translateX(-50%) translateY(14px); }
@@ -131,6 +179,8 @@
   }
   .barBtn:hover{ background:rgba(127,127,127,.18); }
   .barBtn[aria-pressed="true"]{ background:rgba(59,130,246,.22); border-color:rgba(59,130,246,.5); }
+  #pipBtn[aria-pressed="true"]{ background:rgba(48,164,108,.24); border-color:rgba(48,164,108,.65); }
+  #pipOpenBtn2[aria-pressed="true"]{ background:rgba(48,164,108,.2); border-color:rgba(48,164,108,.65); }
   #startBtn{ background:var(--fg); color:var(--bg); padding:11px 24px; font-size:16px; }
   #startBtn:hover{ opacity:.88; background:var(--fg); }
   #startBtn.listening{ background:var(--red); color:#fff; }
@@ -197,12 +247,14 @@
     background:var(--field); border:1px solid var(--bar-border); border-bottom-width:2px;
     border-radius:6px; padding:1px 7px; font-family:inherit; font-size:12.5px; font-weight:700;
   }
+  /* 通知は字幕（主に画面下部）に重ならないよう画面上部に出す */
   #toast{
-    position:fixed; z-index:50; left:50%; bottom:calc(96px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
-    transform:translateX(-50%) translateY(8px);
+    position:fixed; z-index:50; left:50%; top:72px;
+    transform:translateX(-50%) translateY(-8px);
+    transition-property:opacity, transform, left; transition-duration:.25s, .25s, .3s;
     background:var(--bar); color:var(--bar-fg); border:1px solid var(--bar-border);
     border-radius:999px; padding:10px 20px; font-size:14px; font-weight:700;
-    opacity:0; pointer-events:none; transition:opacity .25s ease, transform .25s ease;
+    opacity:0; pointer-events:none;
     max-width:calc(100vw - 32px); text-align:center;
   }
   #toast.show{ opacity:1; transform:translateX(-50%); }
@@ -214,6 +266,21 @@
     #startBtn{ padding:11px 18px; }
     #charCount{ display:none; }
     #levelTrack{ width:56px; }
+    #toast{ top:64px; }
+    /* 狭い画面では設定パネルを下半分にし、字幕は上半分に縮めて見えるようにする */
+    #panel{
+      top:auto; left:0; right:0; bottom:0; width:auto; height:56dvh;
+      border-left:none; border-top:1px solid var(--bar-border);
+      transform:translateY(105%);
+      transition:transform .3s ease;
+    }
+    #panel.open{ transform:none; }
+    body.panel-open #stage{ right:0; bottom:56dvh; }
+    body.panel-open #topbar{ right:0; }
+    body.panel-open #controlBar{ left:50%; max-width:calc(100vw - 20px); bottom:calc(56dvh + 10px); }
+    body.panel-open #toast{ left:50%; }
+    body.panel-open #errorBanner{ left:50%; }
+    body.panel-open #captionWrap{ padding-bottom:140px; }
   }
 </style>
 </head>
@@ -221,8 +288,22 @@
 <div id="stage">
   <div id="captionWrap">
     <div id="placeholder">
-      「字幕を開始」を押して、話してください
-      <small>PCの内蔵マイクで拾います。PCは話者の正面50cm〜1mに置いてください。</small>
+      <div class="intro">
+        <h1>対面プレゼン字幕</h1>
+        <p class="lead">PCのマイクで話し声を拾い、その場で大きな字幕にしてスクリーンやPowerPointの上に表示します。</p>
+        <p class="introNote">
+          下の「字幕を開始」を押して話してください。PCは話者の正面50cm〜1mに置いてください（Chrome / Edgeで開いてください）。<br />
+          字幕表示中は操作バーが数秒で自動的に消えます。マウスを動かす（画面をタップする）と戻ります。
+        </p>
+        <div class="introBtns">
+          <button id="helpOpenBtn" class="introBtn" type="button">使い方を見る</button>
+          <button id="pptHelpBtn" class="introBtn" type="button">PowerPointに重ねる方法</button>
+        </div>
+      </div>
+      <div class="compactPrompt">
+        「字幕を開始」を押して、話してください
+        <small>操作バーは数秒で自動的に消えます。マウスを動かすと戻ります。</small>
+      </div>
     </div>
     <div id="captionBox" aria-live="polite" hidden><div id="captionText"></div></div>
   </div>
@@ -242,9 +323,9 @@
 
 <nav id="controlBar" aria-label="字幕の操作">
   <button id="startBtn" type="button">▶ 字幕を開始</button>
-  <button id="pipBtn" class="barBtn" type="button" title="PowerPointの上に字幕バーだけを浮かせます">
+  <button id="pipBtn" class="barBtn" type="button" aria-pressed="false" title="PowerPointの上に字幕バーだけを浮かせます">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="14" rx="2"/><rect x="10" y="12" width="8" height="4" rx="1" fill="currentColor" stroke="none"/></svg>
-    字幕バーを浮かせる
+    <span id="pipBtnLabel">字幕バーを浮かせる</span>
   </button>
   <button id="fsBtn" class="barBtn" type="button">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
@@ -324,7 +405,7 @@
     </div>
     <p class="hint">背景の濃さを下げるとバーの背景が薄くなり、スライドに馴染みます（窓自体が完全には透けないのはブラウザの仕様です）。バー内にも開始/停止・文字サイズ・寄せ・上下位置・濃さの操作部があり、マウスを止めると自動で隠れます。</p>
     <div class="row">
-      <button id="pipOpenBtn2" class="panelBtn" type="button">このサイズで字幕バーを浮かせる</button>
+      <button id="pipOpenBtn2" class="panelBtn" type="button" aria-pressed="false">このサイズで字幕バーを浮かせる</button>
     </div>
   </section>
 
@@ -445,11 +526,102 @@
   function esc(s){
     return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
   }
+
+  /* ---------- 文節・単語単位の折り返し ----------
+     Intl.Segmenter で単語に分け、各かたまりを inline-block にして
+     境界でしか折り返さないようにする。数字＋単位（300名・2倍）は分けず、
+     句読点・助詞・補助動詞だけが行頭に来ないよう前の かたまりに付ける。 */
+  var wordSegmenter = null;
+  try {
+    if (window.Intl && Intl.Segmenter) {
+      wordSegmenter = new Intl.Segmenter("ja", { granularity: "word" });
+    }
+  } catch (e) { wordSegmenter = null; }
+
+  // 前のかたまりに付けて行頭に置かない語（助詞・補助動詞・形式名詞・接尾辞）
+  var ATTACH_WORDS = [
+    "は","が","を","に","へ","と","も","で","や","の","か","ね","よ","わ","さ","な","ば","し",
+    "から","まで","より","だけ","しか","ほど","くらい","ぐらい","など","って","ても","でも","ので","のに","けど","けれど",
+    "ます","です","ました","でした","ません","ましょう","ください","いただき","いただく","ございます",
+    "まし","でし","ござ","ござい","いたし","おり","なり","せん","ませ","い","ま","くだ","さい",
+    "あります","います","して","した","する","される","された","れる","られる","ない","なかった","たい","た","て","ている","ていた",
+    "こと","もの","とき","ため","よう","ほう","ついて","として","による","において","における","に対して","に関して","とともに",
+    "さん","氏","様","たち","ら","的","性","化","度","目","者","比","率","額","数","向け","用"
+  ];
+  // 数字の直後に付ける単位
+  var UNIT_WORDS = [
+    "名","人","円","倍","年","月","日","時","分","秒","回","個","件","本","台","歳","割","％","%",
+    "万","億","兆","千","百","十","階","席","社","校","部","課","室","匹","頭","羽","枚","冊","杯","曲","問","点","位","番","号","組","割引"
+  ];
+  // 数字の直前に付けて離さない語（およそ300名、約2倍、第3回 など）
+  var NUMBER_PREFIXES = ["およそ","約","ほぼ","計","全","第","毎","各"];
+
+  function shouldAttach(part, prev){
+    if (!prev) return false;
+    if (/^\s+$/.test(part)) return false;
+    // 句読点・閉じ括弧・長音などは行頭に置かない
+    if (/^[、。！？!?・：；:;）」』】〕〉》…‥ー～~％%]+$/.test(part)) return true;
+    // 小書き仮名・促音で始まる断片は前と離さない
+    if (/^[ぁぃぅぇぉゃゅょっァィゥェォャュョッヮ]/.test(part)) return true;
+    // 開き括弧の直後では折り返さない
+    if (/[（「『【〔〈《]$/.test(prev)) return true;
+    // 助詞・補助動詞・接尾辞は前のかたまりに付ける
+    if (ATTACH_WORDS.indexOf(part) !== -1) return true;
+    // 数字＋単位は分けない（300／名、2／倍 を防ぐ）
+    if (/[0-9０-９]$/.test(prev) && UNIT_WORDS.indexOf(part) !== -1) return true;
+    if (/[0-9０-９]$/.test(prev) && /^[名人円倍年月日時分秒回個件本台歳割％%]/.test(part)) return true;
+    // 1,250万／円 のように位取りの単位が重なるときも分けない
+    if (/[万億兆]$/.test(prev) && UNIT_WORDS.indexOf(part) !== -1) return true;
+    // カタカナ語の途中（アド／バン／スト）や「・」の直後では折り返さない
+    if (/[\u30A0-\u30FFー]$/.test(prev) && /^[\u30A0-\u30FFー]/.test(part)) return true;
+    if (/・$/.test(prev)) return true;
+    // 数字の続き（桁区切り・小数）や、およそ／約＋数字は分けない
+    if (/^[0-9０-９]/.test(part) &&
+        (/[0-9０-９,，.．]$/.test(prev) || NUMBER_PREFIXES.indexOf(prev) !== -1)) return true;
+    // 「ご説明」「お集まり」のような接頭辞の直後では折り返さない
+    if (prev === "ご" || prev === "お" || prev === "御") return true;
+    return false;
+  }
+
+  function segmentChunks(text){
+    if (!text) return [];
+    var parts;
+    if (wordSegmenter) {
+      parts = [];
+      var it = wordSegmenter.segment(text);
+      for (var s of it) parts.push(s.segment);
+    } else {
+      // Segmenter が無い環境向けの簡易分割（文字種のかたまり）
+      parts = text.match(/[A-Za-z][A-Za-z'’-]*|[0-9０-９][0-9０-９,，.．]*|[\u3040-\u309F]+|[\u30A0-\u30FFー]+|[\u4E00-\u9FFF々]+|\s+|./g) || [text];
+    }
+    var chunks = [];
+    parts.forEach(function(part){
+      if (!part) return;
+      var prev = chunks.length ? chunks[chunks.length - 1] : "";
+      if (prev && shouldAttach(part, prev)) chunks[chunks.length - 1] = prev + part;
+      else chunks.push(part);
+    });
+    return chunks;
+  }
+
+  var SEG_STYLE = "display:inline-block;max-width:100%;overflow-wrap:anywhere;" +
+                  "word-break:break-all;line-height:inherit;vertical-align:top";
+  function segmentedHTML(text){
+    return segmentChunks(text).map(function(chunk){
+      if (/^\s+$/.test(chunk)) return esc(chunk);
+      return '<span class="seg" style="' + SEG_STYLE + '">' + esc(chunk) + "</span>";
+    }).join("");
+  }
+
   function captionHTML(){
     var finalText = finals.join("");
-    if (finalText.length > 220) finalText = finalText.slice(-220);
-    var html = esc(applyDict(finalText));
-    if (interim) html += '<span class="interim">' + esc(applyDict(interim)) + "</span>";
+    if (finalText.length > 220) {
+      // 文の途中から表示が始まらないよう、文の切れ目で切る
+      var cut = finalText.indexOf("。", finalText.length - 220);
+      finalText = cut >= 0 ? finalText.slice(cut + 1) : finalText.slice(-220);
+    }
+    var html = segmentedHTML(applyDict(finalText));
+    if (interim) html += '<span class="interim">' + segmentedHTML(applyDict(interim)) + "</span>";
     return html;
   }
   function render(){
@@ -673,6 +845,7 @@
     }
     stopTest();
     hideError();
+    document.body.classList.add("started");
     networkErrorCount = 0;
     wantListening = true;
     if (!recognition) recognition = buildRecognition();
@@ -721,6 +894,11 @@
   function runTest(){
     if (wantListening) stopListening();
     hideError();
+    document.body.classList.add("started");
+    // 前回の字幕（前回の表示テスト分を含む）を消してから始める。追記し続けない
+    finals = [];
+    interim = "";
+    render();
     testRunning = true;
     testBtn.setAttribute("aria-pressed", "true");
     testBtn.textContent = "テスト停止";
@@ -761,9 +939,25 @@
   });
 
   /* ---------- 浮かせる字幕バー（Document Picture-in-Picture） ---------- */
+  function pipIsOpen(){ return !!(pipWindow && !pipWindow.closed); }
+  function updatePipBtn(){
+    var open = pipIsOpen();
+    var b = $("pipBtn"), label = $("pipBtnLabel"), b2 = $("pipOpenBtn2");
+    b.setAttribute("aria-pressed", open ? "true" : "false");
+    label.textContent = open ? "字幕バー表示中（押すと閉じる）" : "字幕バーを浮かせる";
+    b.title = open ? "表示中の字幕バーを閉じます"
+                   : "PowerPointの上に字幕バーだけを浮かせます";
+    b2.setAttribute("aria-pressed", open ? "true" : "false");
+    b2.textContent = open ? "字幕バー表示中（押すと閉じる）"
+                          : "このサイズで字幕バーを浮かせる";
+  }
   function openPip(){
-    if (pipWindow && !pipWindow.closed){
-      pipWindow.focus();
+    if (pipIsOpen()){
+      // 開いている間にもう一度押すと閉じる
+      pipWindow.close();
+      pipWindow = null; pipCaption = null; pipRefs = {};
+      updatePipBtn();
+      toast("字幕バーを閉じました。");
       return;
     }
     if (!("documentPictureInPicture" in window)){
@@ -773,6 +967,7 @@
     }
     window.documentPictureInPicture.requestWindow({ width: pipW, height: pipH }).then(function(win){
       pipWindow = win;
+      updatePipBtn();
       var doc = win.document;
       doc.title = "字幕バー";
       doc.body.style.cssText = "margin:0;height:100vh;overflow:hidden;background:rgba(5,5,5,.9);" +
@@ -784,7 +979,7 @@
         return el;
       }
       var stage = mk("div", "position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:12px 36px 16px;box-sizing:border-box;");
-      pipCaption = mk("div", "font-weight:700;line-height:1.45;letter-spacing:.02em;text-align:center;word-break:break-all;overflow-wrap:anywhere;color:#fff;overflow:hidden;");
+      pipCaption = mk("div", "font-weight:700;line-height:1.45;letter-spacing:.02em;text-align:center;word-break:normal;overflow-wrap:normal;line-break:strict;color:#fff;overflow:hidden;");
       stage.appendChild(pipCaption);
       doc.body.appendChild(stage);
 
@@ -862,10 +1057,12 @@
 
       win.addEventListener("pagehide", function(){
         pipWindow = null; pipCaption = null; pipRefs = {};
+        updatePipBtn();
       });
       syncPip();
       toast("字幕バーを浮かせました。PowerPointのスライドショーを開始し、バーをドラッグして画面下部へ置いてください。端をドラッグすると大きさも変えられます。");
     }).catch(function(){
+      updatePipBtn();
       showError("字幕バーを開けませんでした",
         "ブラウザが小さい窓を開くことを許可していない可能性があります。Chrome / Edge で開き直すか、プロジェクターを「拡張」表示にして字幕画面を「全画面」で出す方法をお使いください。");
     });
@@ -889,6 +1086,7 @@
   var panelHideTimer = null;
   function setPanel(open){
     panelBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    document.body.classList.toggle("panel-open", open);
     clearTimeout(panelHideTimer);
     if (open){
       panel.hidden = false;
@@ -903,6 +1101,19 @@
   }
   panelBtn.addEventListener("click", function(){ setPanel(!panel.classList.contains("open")); });
   $("panelClose").addEventListener("click", function(){ setPanel(false); });
+
+  /* 初期画面から「使い方」へ直接開く導線 */
+  function openHelp(){
+    setPanel(true);
+    var details = $("helpDetails");
+    details.open = true;
+    // パネルが開くアニメーションの後に使い方の位置までスクロールする
+    setTimeout(function(){
+      details.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 340);
+  }
+  $("helpOpenBtn").addEventListener("click", openHelp);
+  $("pptHelpBtn").addEventListener("click", openHelp);
 
   var fontSize = $("fontSize"), fontSizeVal = $("fontSizeVal");
   fontSize.addEventListener("input", function(){
@@ -1022,6 +1233,8 @@
     if (keep) return;
     idleTimer = setTimeout(function(){
       if (panel.classList.contains("open")) return;
+      // 初期画面（まだ一度も始めていない間）は操作バーを消さない
+      if (!document.body.classList.contains("started")) return;
       if (document.activeElement && document.activeElement.closest &&
           document.activeElement.closest("#controlBar,#topbar")) return;
       document.body.classList.add("idle");
