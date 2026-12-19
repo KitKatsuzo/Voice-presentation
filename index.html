@@ -259,6 +259,169 @@
   }
   #toast.show{ opacity:1; transform:translateX(-50%); }
 
+  /* ---------- モード切替（初期画面） ---------- */
+  .modeSwitch{
+    display:grid; grid-template-columns:1fr 1fr; gap:12px;
+    max-width:680px; margin:24px auto 4px; text-align:left;
+  }
+  .modeCard{
+    border:1px solid var(--bar-border); background:var(--bar); color:var(--bar-fg);
+    border-radius:16px; padding:16px 18px; text-align:left; min-height:0;
+  }
+  .modeCard strong{ display:block; font-size:19px; margin-bottom:5px; }
+  .modeCard span{ display:block; font-size:14px; line-height:1.65; color:var(--dim); font-weight:500; }
+  .modeCard[aria-pressed="true"]{ border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent); }
+  .modeCard:hover{ border-color:var(--accent); }
+  @media (max-width:560px){ .modeSwitch{ grid-template-columns:1fr; } }
+
+  /* ---------- 練習メモモード ---------- */
+  :root{ --amber:#f5a524; --adlib-bg:rgba(245,165,36,.16); --practice-bg:#0b0d10; }
+  body.light{ --adlib-bg:rgba(217,119,6,.13); --practice-bg:#f4f4f5; }
+  #practiceView{
+    position:fixed; inset:0; z-index:60; overflow-y:auto; overscroll-behavior:contain;
+    background:var(--practice-bg); color:var(--panel-fg);
+    padding:18px clamp(14px,4vw,44px) calc(44px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+  }
+  #practiceView[hidden]{ display:none; }
+  body.practice-mode #stage, body.practice-mode #controlBar,
+  body.practice-mode #topbar{ display:none; }
+  body.practice-mode{ cursor:auto; }
+  #toast{ z-index:90; }
+  #errorBanner{ z-index:95; }
+  .practiceInner{ max-width:980px; margin:0 auto; }
+  .practiceHead{
+    display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:6px;
+  }
+  .practiceHead h2{ font-size:clamp(24px,4vw,34px); margin:0; letter-spacing:.02em; }
+  .practiceHead .sub{ color:var(--panel-dim); font-size:14px; font-weight:600; }
+  .practiceHead .spacer{ flex:1; }
+  .pCard{
+    background:var(--panel); border:1px solid var(--bar-border); border-radius:18px;
+    padding:20px clamp(16px,3vw,26px); margin-top:16px;
+  }
+  .pCard h3{ font-size:18px; margin:0 0 6px; }
+  .pCard h4{ font-size:15px; margin:18px 0 8px; }
+  .pHint{ font-size:13.5px; color:var(--panel-dim); line-height:1.75; margin:0 0 14px; }
+  .pRow{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .pRow label{ font-size:14px; font-weight:700; }
+  .pNum{
+    width:84px; background:var(--field); color:var(--panel-fg);
+    border:1px solid var(--bar-border); border-radius:11px;
+    padding:10px 12px; font:inherit; font-size:16px; font-weight:700;
+  }
+  .pBtn{
+    border:1px solid var(--bar-border); background:var(--field); color:var(--panel-fg);
+    border-radius:12px; padding:11px 18px; font-size:15px; font-weight:700;
+  }
+  .pBtn:hover{ border-color:var(--accent); }
+  .pBtn.primary{ background:var(--accent); border-color:var(--accent); color:#fff; }
+  .pBtn.demo{ background:rgba(245,165,36,.16); border-color:rgba(245,165,36,.65); }
+  .pBtn.danger:hover{ border-color:var(--red); color:var(--red); }
+  .pBtn:disabled{ opacity:.45; cursor:not-allowed; }
+  .pBtn.big{ font-size:17px; padding:14px 26px; border-radius:14px; }
+  .setupSlide{
+    border:1px solid var(--bar-border); border-radius:14px; padding:14px 16px; margin-top:12px;
+    background:var(--field);
+  }
+  .setupSlide .sHead{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .setupSlide .sNo{
+    background:var(--accent); color:#fff; border-radius:999px;
+    font-size:13px; font-weight:800; padding:3px 12px; flex:none;
+  }
+  .setupSlide input[type="text"]{
+    flex:1; min-width:180px; background:var(--panel); color:var(--panel-fg);
+    border:1px solid var(--bar-border); border-radius:10px;
+    padding:9px 12px; font:inherit; font-size:15px; font-weight:700;
+  }
+  .setupSlide textarea{ margin-top:10px; min-height:64px; background:var(--panel); }
+  .setupSlide .cueNote{ font-size:13px; color:var(--amber); font-weight:700; margin-top:8px; line-height:1.7; }
+
+  .liveTop{ display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; }
+  .liveSlideNo{ font-size:clamp(26px,5vw,40px); font-weight:800; }
+  .liveSlideTitle{ font-size:clamp(18px,3.4vw,26px); font-weight:700; color:var(--panel-dim); }
+  .liveStats{
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:10px; margin-top:16px;
+  }
+  .statBox{ background:var(--field); border:1px solid var(--bar-border); border-radius:14px; padding:12px 14px; }
+  .statBox .k{ font-size:12.5px; font-weight:700; color:var(--panel-dim); }
+  .statBox .v{ font-size:22px; font-weight:800; font-variant-numeric:tabular-nums; margin-top:2px; }
+  .statBox .v small{ font-size:12px; font-weight:700; color:var(--panel-dim); }
+  .statBox .v.over{ color:var(--amber); }
+  .statBox .v.under{ color:var(--green); }
+  .slideChips{ display:flex; gap:8px; flex-wrap:wrap; margin-top:14px; }
+  .slideChip{
+    border:1px solid var(--bar-border); background:var(--field); color:var(--panel-fg);
+    border-radius:999px; padding:7px 14px; font-size:13.5px; font-weight:700;
+  }
+  .slideChip.current{ background:var(--accent); border-color:var(--accent); color:#fff; }
+  .slideChip.done{ border-color:rgba(48,164,108,.6); }
+  .cueCard{
+    margin-top:16px; border:1px solid rgba(245,165,36,.55);
+    background:rgba(245,165,36,.10); border-radius:14px; padding:14px 16px;
+  }
+  .cueCard h4{ margin:0 0 6px; color:var(--amber); font-size:15px; }
+  .cueCard ul{ margin:0; padding-left:1.3em; line-height:1.8; font-size:15.5px; font-weight:600; }
+  .scriptRef{ margin-top:14px; font-size:14.5px; line-height:1.85; color:var(--panel-dim); }
+  .scriptRef summary{ cursor:pointer; font-weight:700; color:var(--panel-fg); padding:4px 0; }
+  .sentList{ margin-top:14px; display:flex; flex-direction:column; gap:8px; }
+  .sent{
+    display:flex; align-items:flex-start; gap:10px;
+    border:1px solid var(--bar-border); border-radius:12px; padding:11px 14px;
+    font-size:16.5px; line-height:1.75; font-weight:600; background:var(--field);
+  }
+  .sent .txt{ flex:1; min-width:0; overflow-wrap:anywhere; }
+  .sent.adlib{ background:var(--adlib-bg); border-color:rgba(245,165,36,.6); }
+  .adlibTag{
+    flex:none; background:var(--amber); color:#1a1200; border-radius:999px;
+    font-size:12px; font-weight:800; padding:2px 10px; margin-top:4px;
+  }
+  .starBtn{
+    flex:none; background:none; border:none; color:var(--panel-dim);
+    font-size:22px; line-height:1; padding:4px 6px; min-height:2.2rem; min-width:2.2rem;
+  }
+  .starBtn[aria-pressed="true"]{ color:var(--amber); }
+  .interimLine{ color:var(--interim); font-size:16.5px; font-weight:600; line-height:1.75; padding:6px 4px; min-height:2.2em; }
+  .emptyNote{ color:var(--panel-dim); font-size:14.5px; line-height:1.8; padding:8px 2px; }
+  .liveControls{ display:flex; gap:10px; flex-wrap:wrap; margin-top:18px; }
+  .liveControls .pBtn{ flex:1; min-width:150px; }
+  .liveControls .pBtn.next{ flex:1.6; }
+
+  .reviewSlide{ border:1px solid var(--bar-border); border-radius:14px; padding:16px; margin-top:14px; background:var(--field); }
+  .reviewSlide .rHead{ display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; }
+  .reviewSlide .rTitle{ font-size:17px; font-weight:800; }
+  .reviewSlide .rMeta{ font-size:13.5px; font-weight:700; color:var(--panel-dim); font-variant-numeric:tabular-nums; }
+  .reviewSlide .sent{ background:var(--panel); }
+  .reviewSlide .sent.adlib{ background:var(--adlib-bg); }
+  .cmpGrid{ margin-top:10px; display:flex; flex-direction:column; gap:8px; }
+  .cmpRow{
+    display:grid; grid-template-columns:minmax(120px,1.4fr) repeat(3,minmax(96px,1fr));
+    gap:8px; align-items:center;
+    border:1px solid var(--bar-border); border-radius:12px; padding:10px 14px; background:var(--field);
+    font-variant-numeric:tabular-nums;
+  }
+  .cmpRow.head{ background:transparent; border:none; padding:2px 14px; font-size:12.5px; font-weight:800; color:var(--panel-dim); }
+  .cmpRow .cTitle{ font-weight:800; font-size:14.5px; overflow-wrap:anywhere; }
+  .cmpRow .cVal{ font-size:15px; font-weight:700; }
+  .cmpRow .cVal small{ display:block; font-size:12.5px; font-weight:700; color:var(--panel-dim); }
+  .deltaGood{ color:var(--green); }
+  .deltaBad{ color:var(--amber); }
+  @media (max-width:640px){
+    .cmpRow{ grid-template-columns:1fr 1fr; }
+    .cmpRow.head{ display:none; }
+    .cmpRow .cTitle{ grid-column:1 / -1; }
+    .liveControls .pBtn{ min-width:calc(50% - 6px); }
+    .liveControls .pBtn.next{ flex-basis:100%; order:-1; }
+  }
+  .takeItem{
+    display:flex; align-items:center; gap:12px; flex-wrap:wrap;
+    border:1px solid var(--bar-border); border-radius:12px; padding:12px 14px; margin-top:10px; background:var(--field);
+  }
+  .takeItem .tMain{ flex:1; min-width:200px; }
+  .takeItem .tDate{ font-weight:800; font-size:15px; }
+  .takeItem .tMeta{ font-size:13px; color:var(--panel-dim); font-weight:600; margin-top:2px; line-height:1.6; }
+  .legend{ display:flex; gap:16px; flex-wrap:wrap; font-size:13.5px; font-weight:700; color:var(--panel-dim); margin-top:10px; }
+  .legend .swatch{ display:inline-block; width:14px; height:14px; border-radius:4px; vertical-align:-2px; margin-right:6px; border:1px solid rgba(245,165,36,.7); background:var(--adlib-bg); }
+
   @media (max-width:640px){
     #captionWrap{ padding:76px 18px 168px; }
     body.pos-center #captionWrap, body.pos-top #captionWrap{ padding-bottom:76px; }
@@ -282,6 +445,28 @@
     body.panel-open #errorBanner{ left:50%; }
     body.panel-open #captionWrap{ padding-bottom:140px; }
   }
+  /* 初期画面は内容が増えたので、収まらない高さではスクロールできるようにする */
+  body:not(.started) #captionWrap{
+    justify-content:flex-start; overflow-y:auto; overscroll-behavior:contain;
+  }
+  body:not(.started) #placeholder{ margin:0 auto; }
+  @media (max-width:640px){
+    body:not(.started) #captionWrap{ padding:72px 18px 236px; }
+    #placeholder h1{ font-size:32px; margin-bottom:8px; }
+    #placeholder .lead{ font-size:15.5px; line-height:1.65; }
+    .modeSwitch{ gap:9px; margin-top:16px; }
+    .modeCard{ padding:12px 15px; border-radius:14px; }
+    .modeCard strong{ font-size:17px; margin-bottom:3px; }
+    .modeCard span{ font-size:13px; line-height:1.55; }
+    #placeholder .introNote{ font-size:12.5px; line-height:1.65; margin-top:12px; }
+    #placeholder .introBtns{ margin-top:14px; gap:8px; }
+    .introBtn{ padding:9px 13px; font-size:13.5px; }
+  }
+  @media (max-height:720px) and (min-width:641px){
+    body:not(.started) #captionWrap{ padding-top:72px; padding-bottom:120px; }
+    #placeholder h1{ font-size:36px; }
+    .modeCard{ padding:12px 16px; }
+  }
 </style>
 </head>
 <body>
@@ -291,6 +476,16 @@
       <div class="intro">
         <h1>対面プレゼン字幕</h1>
         <p class="lead">PCのマイクで話し声を拾い、その場で大きな字幕にしてスクリーンやPowerPointの上に表示します。</p>
+        <div class="modeSwitch" role="group" aria-label="モードを選ぶ">
+          <button id="modeCaptionBtn" class="modeCard" type="button" aria-pressed="true">
+            <strong>本番字幕</strong>
+            <span>みんなに見せる字幕。PowerPointの上に浮かせる字幕バーもこちら。</span>
+          </button>
+          <button id="modePracticeBtn" class="modeCard" type="button" aria-pressed="false">
+            <strong>練習メモ</strong>
+            <span>発表練習をスライド別に記録。原稿にないアドリブを後から見返せます。</span>
+          </button>
+        </div>
         <p class="introNote">
           下の「字幕を開始」を押して話してください。PCは話者の正面50cm〜1mに置いてください（Chrome / Edgeで開いてください）。<br />
           字幕表示中は操作バーが数秒で自動的に消えます。マウスを動かす（画面をタップする）と戻ります。
@@ -332,11 +527,106 @@
     全画面
   </button>
   <button id="testBtn" class="barBtn" type="button" aria-pressed="false">表示テスト</button>
+  <button id="practiceBtn" class="barBtn" type="button" title="発表練習をスライド別に記録します">練習メモ</button>
   <button id="panelBtn" class="barBtn" type="button" aria-expanded="false">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg>
     設定・全文
   </button>
 </nav>
+
+<main id="practiceView" aria-label="練習メモモード" hidden>
+  <div class="practiceInner">
+    <div class="practiceHead">
+      <button id="practiceBackBtn" class="pBtn" type="button">← 本番字幕に戻る</button>
+      <h2>練習メモ</h2>
+      <span class="sub">スライド別に記録して、アドリブを見返す</span>
+      <span class="spacer"></span>
+      <span class="sub" id="practiceStatus"></span>
+    </div>
+
+    <!-- 準備 -->
+    <section id="practiceSetup" class="pCard">
+      <h3>練習の準備</h3>
+      <p class="pHint">
+        スライドの枚数と目標時間を決めてください。タイトルと原稿は任意です。原稿を入れたスライドでは、原稿に含まれない発話文を
+        <strong>アドリブ</strong>として色付きで表示します（文単位の類似度による判定なので、目安として見てください）。
+        練習中は「次のスライド」ボタンか <kbd>→</kbd> キーで区切ります（戻るのは <kbd>←</kbd>）。
+        フィラーは「えー」「あのー」「えっと」などを数えます。
+      </p>
+      <div class="pRow">
+        <label for="slideCountInput">スライド枚数</label>
+        <button id="slideCountMinus" class="pBtn" type="button" aria-label="スライドを1枚減らす">−</button>
+        <input id="slideCountInput" class="pNum" type="number" min="1" max="30" step="1" value="4" />
+        <button id="slideCountPlus" class="pBtn" type="button" aria-label="スライドを1枚増やす">＋</button>
+        <label for="targetMinInput" style="margin-left:10px">目標時間（分）</label>
+        <input id="targetMinInput" class="pNum" type="number" min="0.5" max="120" step="0.5" value="5" />
+      </div>
+      <div id="setupSlides"></div>
+      <div class="pRow" style="margin-top:20px">
+        <button id="practiceStartBtn" class="pBtn primary big" type="button">▶ 練習を開始（マイク）</button>
+        <button id="practiceDemoBtn" class="pBtn demo big" type="button">練習デモ（マイクなしで体験）</button>
+      </div>
+      <p class="pHint" style="margin-top:14px">
+        デモではサンプル原稿とサンプル発話（アドリブ・フィラー含む）が自動で流れ、スライド区切り・アドリブの色付け・時間集計・テイク保存まで一通り体験できます。
+        ★を付けた文は、次回の練習でそのスライドのカンペとして表示されます。テイクと★はこのブラウザに保存されます。
+      </p>
+      <p class="pHint" id="starSummary" style="margin:0"></p>
+    </section>
+
+    <!-- 練習中 -->
+    <section id="practiceLive" class="pCard" hidden>
+      <div class="liveTop">
+        <span class="liveSlideNo" id="liveSlideNo">スライド 1 / 4</span>
+        <span class="liveSlideTitle" id="liveSlideTitle"></span>
+        <span class="sub" id="liveModeNote" style="color:var(--panel-dim);font-size:13.5px;font-weight:700"></span>
+      </div>
+      <div class="liveStats">
+        <div class="statBox"><div class="k">このスライド</div><div class="v" id="liveSlideTime">0:00</div></div>
+        <div class="statBox"><div class="k">合計 / 目標</div><div class="v" id="liveTotalTime">0:00</div></div>
+        <div class="statBox"><div class="k">目標との差</div><div class="v" id="liveDiff">—</div></div>
+        <div class="statBox"><div class="k">このスライドの文字数 / フィラー</div><div class="v" id="liveCounts">0字 <small>フィラー0回</small></div></div>
+      </div>
+      <div class="slideChips" id="slideChips" role="group" aria-label="スライド一覧"></div>
+      <div id="liveCue"></div>
+      <div id="liveScript"></div>
+      <div class="sentList" id="liveSentences"></div>
+      <div class="interimLine" id="liveInterim"></div>
+      <div class="liveControls">
+        <button id="prevSlideBtn" class="pBtn big" type="button">← 前のスライド</button>
+        <button id="nextSlideBtn" class="pBtn primary big next" type="button">次のスライド →</button>
+        <button id="finishPracticeBtn" class="pBtn big" type="button">■ 終了して振り返る</button>
+      </div>
+      <p class="pHint" style="margin:12px 0 0">文の右の☆を押すと★が付き、次回の練習でこのスライドのカンペになります。</p>
+    </section>
+
+    <!-- 振り返り -->
+    <section id="practiceReview" class="pCard" hidden>
+      <h3 id="reviewTitle">振り返り</h3>
+      <p class="pHint" id="reviewSummary"></p>
+      <div class="legend">
+        <span><span class="swatch"></span>アドリブ（原稿にない文・判定は目安）</span>
+        <span>★ 次回のカンペに入る文</span>
+      </div>
+      <div class="pRow" style="margin-top:16px">
+        <button id="saveTakeBtn" class="pBtn primary" type="button">このテイクを保存</button>
+        <button id="exportTakeBtn" class="pBtn" type="button">テキストで書き出し</button>
+        <button id="copyTakeBtn" class="pBtn" type="button">記録をコピー</button>
+        <button id="reviewDemoBtn" class="pBtn demo" type="button">もう一度デモ</button>
+        <button id="backToSetupBtn" class="pBtn" type="button">準備に戻る</button>
+      </div>
+      <div id="reviewSlides"></div>
+      <h4>前回テイクとの比較</h4>
+      <div id="compareArea"></div>
+    </section>
+
+    <!-- テイク一覧 -->
+    <section id="practiceTakes" class="pCard">
+      <h3>保存したテイク</h3>
+      <p class="pHint" style="margin-bottom:4px">保存した練習はここに残ります。「記録を見る」でスライド別の発話とアドリブを見返せます。</p>
+      <div id="takeList"></div>
+    </section>
+  </div>
+</main>
 
 <aside id="panel" aria-label="設定と文字起こし全文" hidden>
   <div class="panelHead">
@@ -464,6 +754,14 @@
           <li>操作バーはマウスを止めると自動で隠れます。動かすと戻ります。</li>
         </ul>
         <p>ショートカット：<kbd>Space</kbd> 開始/停止　<kbd>F</kbd> 全画面　<kbd>C</kbd> 字幕消去</p>
+        <p><strong>練習メモモード</strong></p>
+        <ul>
+          <li>初期画面の「練習メモ」か、操作バーの「練習メモ」から開きます。スライド枚数・目標時間・タイトル・原稿（任意）を決めて「練習を開始（マイク）」を押してください。</li>
+          <li>練習中は「次のスライド」ボタンか <kbd>→</kbd> キーで区切ります（戻るのは <kbd>←</kbd>）。発話はスライド別に記録され、時間・文字数・フィラー回数が出ます。</li>
+          <li>原稿を入れたスライドでは、原稿に含まれない文がアドリブとして色付きます（類似度による目安の判定です）。</li>
+          <li>文に★を付けると、次回の練習でそのスライドのカンペとして表示されます。終了後にテイクを保存すると、次回に前回との比較（時間・フィラー・文字数の増減）が見られます。テイクと★はこのブラウザに保存されます。</li>
+          <li>マイクなしで試すなら「練習デモ」。サンプル原稿と発話が自動で流れます。</li>
+        </ul>
         <div class="note">
           音声認識にはインターネット接続が必要です。マイクの音声はブラウザ（Chrome / Edge）の音声認識サービスへ送られて文字化されます。機密性の高い内容を話す場合は、その点をご承知おきください。
         </div>
@@ -679,6 +977,8 @@
   function setStatus(kind, text){
     statusPill.className = kind;
     statusText.textContent = text;
+    var ps = document.getElementById("practiceStatus");
+    if (ps) ps.textContent = text;
   }
   var toastTimer = null;
   function toast(msg){
@@ -758,18 +1058,26 @@
           var clean = text.trim();
           if (clean){
             if (!/[。！？!?]$/.test(clean)) clean += "。";
-            finals.push(clean);
-            if (finals.length > 6) finals = finals.slice(-6);
-            transcriptLines.push(applyDict(clean));
-            transcriptEl.value = transcriptLines.join("\n");
-            transcriptEl.scrollTop = transcriptEl.scrollHeight;
+            if (isPracticeRecording()){
+              addPracticeSentence(applyDict(clean));
+            } else {
+              finals.push(clean);
+              if (finals.length > 6) finals = finals.slice(-6);
+              transcriptLines.push(applyDict(clean));
+              transcriptEl.value = transcriptLines.join("\n");
+              transcriptEl.scrollTop = transcriptEl.scrollHeight;
+            }
           }
         } else {
           interimNow += text;
         }
       }
-      interim = interimNow;
-      render();
+      if (isPracticeRecording()){
+        setPracticeInterim(applyDict(interimNow));
+      } else {
+        interim = interimNow;
+        render();
+      }
     };
     rec.onerror = function(event){
       var err = event.error;
@@ -809,6 +1117,7 @@
     rec.onend = function(){
       isListening = false;
       interim = "";
+      if (typeof setPracticeInterim === "function") setPracticeInterim("");
       render();
       if (wantListening){
         // 無音などで止まっても自動で再開する
@@ -1232,6 +1541,7 @@
     clearTimeout(idleTimer);
     if (keep) return;
     idleTimer = setTimeout(function(){
+      if (document.body.classList.contains("practice-mode")) return;
       if (panel.classList.contains("open")) return;
       // 初期画面（まだ一度も始めていない間）は操作バーを消さない
       if (!document.body.classList.contains("started")) return;
@@ -1249,6 +1559,10 @@
   document.addEventListener("keydown", function(e){
     var t = e.target;
     if (t && (t.tagName === "TEXTAREA" || t.tagName === "INPUT" || t.isContentEditable)) return;
+    if (document.body.classList.contains("practice-mode")){
+      handlePracticeKey(e);
+      return;
+    }
     if (e.code === "Space"){
       e.preventDefault();
       if (wantListening) stopListening(); else startListening();
@@ -1260,6 +1574,734 @@
     wake();
   });
 
+  /* ================= 練習メモモード =================
+     スライドで区切る / 原稿との差分＝アドリブ / テイク比較 / ★カンペ持ち越し。
+     テイク・★・準備内容はこのブラウザの localStorage に保存する（単一HTMLのまま使える形）。 */
+  var LS_TAKES = "voice-presentation:practice-takes:v1";
+  var LS_STARS = "voice-presentation:practice-stars:v1";
+  var LS_SETUP = "voice-presentation:practice-setup:v1";
+  function loadJSON(key, fallback){
+    try {
+      var raw = window.localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch (e) { return fallback; }
+  }
+  function saveJSON(key, value){
+    try { window.localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+  }
+  var takes = loadJSON(LS_TAKES, []);
+  if (!Array.isArray(takes)) takes = [];
+  var stars = loadJSON(LS_STARS, []);   // [{slide: 0, text: "…"}]
+  if (!Array.isArray(stars)) stars = [];
+  var setupDraft = loadJSON(LS_SETUP, null) || { count: 4, targetMin: 5, slides: [] };
+  if (!Array.isArray(setupDraft.slides)) setupDraft.slides = [];
+
+  var session = null;          // 練習中の状態
+  var currentTake = null;      // 振り返りで表示中のテイク
+  var currentTakeSaved = false;
+  var compareBaseId = null;    // 比較相手（前回テイク）の id
+  var demoTimers = [];
+  var demoRunCount = 0;
+
+  var practiceView = $("practiceView"), practiceSetupEl = $("practiceSetup"),
+      practiceLiveEl = $("practiceLive"), practiceReviewEl = $("practiceReview"),
+      practiceTakesEl = $("practiceTakes"), setupSlidesEl = $("setupSlides");
+
+  function escAttr(s){ return esc(String(s == null ? "" : s)).replace(/"/g, "&quot;"); }
+  function fmtTime(sec){
+    sec = Math.max(0, Math.round(sec));
+    return Math.floor(sec / 60) + ":" + ("0" + (sec % 60)).slice(-2);
+  }
+  function fmtDiff(sec){
+    sec = Math.round(sec);
+    return (sec > 0 ? "+" : sec < 0 ? "−" : "±") + fmtTime(Math.abs(sec));
+  }
+  function fmtDate(iso){
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return "";
+    var pad = function(n){ return (n < 10 ? "0" : "") + n; };
+    return d.getFullYear() + "/" + (d.getMonth() + 1) + "/" + d.getDate() +
+           " " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+  }
+  function charCountOf(text){ return String(text || "").replace(/\s/g, "").length; }
+  function fillerCount(text){
+    var m = String(text || "").match(/えーっと|えっと|えーと|えー+|あのー+|あの(?=[、。\s])|そのー+|その(?=[、。])|まあ(?=[、。])|なんか|うーん/g);
+    return m ? m.length : 0;
+  }
+  function splitSentences(text){
+    var parts = String(text || "").match(/[^。！？!?\n]+[。！？!?]?/g) || [];
+    return parts.map(function(s){ return s.trim(); }).filter(function(s){ return s.length > 1; });
+  }
+  /* 原稿との類似度（文字バイグラムの Dice 係数）。判定は目安。 */
+  function normalizeForSim(s){
+    return String(s || "").toLowerCase()
+      .replace(/えーっと|えっと|えーと|えー+|あのー+|そのー+/g, "")
+      .replace(/[\s、。！？!?・：；:;「」『』（）()【】…‥ー～~.,]/g, "");
+  }
+  function similarity(a, b){
+    a = normalizeForSim(a); b = normalizeForSim(b);
+    if (!a || !b) return 0;
+    if (a === b || a.indexOf(b) !== -1 || b.indexOf(a) !== -1) return 1;
+    function grams(s){
+      var set = {};
+      for (var i = 0; i < s.length - 1; i++) set[s.slice(i, i + 2)] = true;
+      return set;
+    }
+    var ga = grams(a), gb = grams(b), hit = 0, total = 0, k;
+    for (k in ga){ total++; if (gb[k]) hit++; }
+    var totalB = Object.keys(gb).length;
+    return (total + totalB) ? (2 * hit) / (total + totalB) : 0;
+  }
+  /* 原稿に含まれない文なら true（アドリブ）、原稿がなければ null */
+  function judgeAdlib(sentence, script){
+    if (!script || !script.trim()) return null;
+    if (normalizeForSim(sentence).length < 6) return false;
+    var best = 0;
+    splitSentences(script).forEach(function(s){
+      best = Math.max(best, similarity(sentence, s));
+    });
+    return best < 0.5;
+  }
+  function isStarred(slideIdx, text){
+    return stars.some(function(s){ return s.slide === slideIdx && s.text === text; });
+  }
+  function cueTexts(slideIdx){
+    return stars.filter(function(s){ return s.slide === slideIdx; })
+                .map(function(s){ return s.text; });
+  }
+  function toggleStar(slideIdx, sent){
+    sent.starred = !sent.starred;
+    if (sent.starred){
+      if (!isStarred(slideIdx, sent.text)) stars.push({ slide: slideIdx, text: sent.text });
+    } else {
+      stars = stars.filter(function(s){ return !(s.slide === slideIdx && s.text === sent.text); });
+    }
+    saveJSON(LS_STARS, stars);
+    // 他のテイク・練習中の同じ文の★表示もそろえる
+    takes.forEach(function(t){
+      var sl = t.slides && t.slides[slideIdx];
+      if (sl) sl.sentences.forEach(function(x){ if (x.text === sent.text) x.starred = sent.starred; });
+    });
+    if (currentTakeSaved) saveJSON(LS_TAKES, takes);
+    renderStarSummary();
+    toast(sent.starred ? "★を付けました。次回の練習でこのスライドのカンペに出ます。"
+                       : "★を外しました。");
+  }
+  function renderStarSummary(){
+    var el = $("starSummary");
+    if (!el) return;
+    el.textContent = stars.length
+      ? "★カンペは現在 " + stars.length + " 文。次回の練習で、付けたスライドに表示されます。"
+      : "★カンペはまだありません。練習中や振り返りで文に☆を付けると、次回のカンペになります。";
+  }
+
+  /* ---------- 準備画面 ---------- */
+  function ensureSetupSlides(){
+    var count = Math.max(1, Math.min(30, Math.round(+setupDraft.count) || 4));
+    setupDraft.count = count;
+    while (setupDraft.slides.length < count) setupDraft.slides.push({ title: "", script: "" });
+    return count;
+  }
+  function renderSetup(){
+    var count = ensureSetupSlides();
+    $("slideCountInput").value = count;
+    $("targetMinInput").value = setupDraft.targetMin || 5;
+    var html = "";
+    for (var i = 0; i < count; i++){
+      var sl = setupDraft.slides[i] || { title: "", script: "" };
+      var cues = cueTexts(i);
+      html += '<div class="setupSlide">' +
+        '<div class="sHead"><span class="sNo">スライド ' + (i + 1) + '</span>' +
+        '<input type="text" data-setup-title="' + i + '" value="' + escAttr(sl.title) +
+          '" placeholder="タイトル（任意）例：導入" aria-label="スライド' + (i + 1) + 'のタイトル" /></div>' +
+        '<textarea data-setup-script="' + i + '" placeholder="原稿（任意）。入れると、原稿にない発話がアドリブとして色付きます" aria-label="スライド' + (i + 1) + 'の原稿">' +
+          esc(sl.script || "") + "</textarea>" +
+        (cues.length ? '<div class="cueNote">★カンペ ' + cues.length + "文：" +
+          cues.map(esc).join(" / ") + "</div>" : "") +
+        "</div>";
+    }
+    setupSlidesEl.innerHTML = html;
+    renderStarSummary();
+  }
+  function saveSetup(){ saveJSON(LS_SETUP, setupDraft); }
+  setupSlidesEl.addEventListener("input", function(e){
+    var t = e.target;
+    if (t.hasAttribute("data-setup-title")){
+      setupDraft.slides[+t.getAttribute("data-setup-title")].title = t.value;
+    } else if (t.hasAttribute("data-setup-script")){
+      setupDraft.slides[+t.getAttribute("data-setup-script")].script = t.value;
+    } else return;
+    saveSetup();
+  });
+  function setSlideCount(n){
+    setupDraft.count = Math.max(1, Math.min(30, Math.round(n) || 1));
+    renderSetup();
+    saveSetup();
+  }
+  $("slideCountMinus").addEventListener("click", function(){ setSlideCount(setupDraft.count - 1); });
+  $("slideCountPlus").addEventListener("click", function(){ setSlideCount(setupDraft.count + 1); });
+  $("slideCountInput").addEventListener("change", function(){ setSlideCount(+this.value); });
+  $("targetMinInput").addEventListener("change", function(){
+    setupDraft.targetMin = Math.max(0.5, Math.min(120, +this.value || 5));
+    this.value = setupDraft.targetMin;
+    saveSetup();
+  });
+
+  /* ---------- モード切替 ---------- */
+  function enterPractice(){
+    if (testRunning) stopTest();
+    if (wantListening) stopListening();
+    setPanel(false);
+    document.body.classList.remove("idle");
+    document.body.classList.add("practice-mode");
+    practiceView.hidden = false;
+    $("modeCaptionBtn").setAttribute("aria-pressed", "false");
+    $("modePracticeBtn").setAttribute("aria-pressed", "true");
+    if (!session){
+      practiceLiveEl.hidden = true;
+      practiceReviewEl.hidden = true;
+      practiceSetupEl.hidden = false;
+      practiceTakesEl.hidden = false;
+      renderSetup();
+      renderTakes();
+    }
+    practiceView.scrollTop = 0;
+  }
+  function exitPractice(){
+    if (session){ toast("練習中です。「終了して振り返る」を押してから戻ってください。"); return; }
+    document.body.classList.remove("practice-mode");
+    practiceView.hidden = true;
+    $("modeCaptionBtn").setAttribute("aria-pressed", "true");
+    $("modePracticeBtn").setAttribute("aria-pressed", "false");
+    wake();
+  }
+  $("modePracticeBtn").addEventListener("click", enterPractice);
+  $("practiceBtn").addEventListener("click", enterPractice);
+  $("modeCaptionBtn").addEventListener("click", function(){
+    toast("本番字幕モードです。下の「字幕を開始」で話してください。");
+  });
+  $("practiceBackBtn").addEventListener("click", exitPractice);
+
+  /* ---------- 練習セッション ---------- */
+  function isPracticeRecording(){ return !!(session && !session.demo); }
+  function setPracticeInterim(text){
+    var el = $("liveInterim");
+    if (el) el.textContent = text || "";
+  }
+  function elapsedMs(){
+    if (!session) return 0;
+    // デモはサンプル値の時間だけを進める（実時間は含めない）
+    if (session.demo) return session.demoOffsetMs;
+    return Date.now() - session.startReal;
+  }
+  function slideDurationMs(idx, nowMs){
+    var sl = session.slides[idx];
+    var ms = sl.accumMs;
+    if (idx === session.current && sl.segStart != null) ms += nowMs - sl.segStart;
+    return ms;
+  }
+  function slideStats(sl){
+    var chars = 0, fillers = 0, adlibs = 0;
+    sl.sentences.forEach(function(s){
+      chars += charCountOf(s.text);
+      fillers += fillerCount(s.text);
+      if (s.adlib === true) adlibs++;
+    });
+    return { chars: chars, fillers: fillers, adlibs: adlibs };
+  }
+  function sentenceHTML(sent, slideIdx, sentIdx){
+    return '<div class="sent' + (sent.adlib === true ? " adlib" : "") + '">' +
+      '<span class="txt">' + esc(sent.text) + "</span>" +
+      (sent.adlib === true ? '<span class="adlibTag">アドリブ</span>' : "") +
+      '<button type="button" class="starBtn" data-star-slide="' + slideIdx +
+        '" data-star-idx="' + sentIdx + '" aria-pressed="' + (sent.starred ? "true" : "false") +
+        '" title="★を付けると次回のカンペになります" aria-label="この文に星を付ける">' +
+        (sent.starred ? "★" : "☆") + "</button></div>";
+  }
+  function createSession(slideDefs, targetSec, demo){
+    session = {
+      demo: !!demo,
+      targetSec: targetSec,
+      current: 0,
+      startReal: Date.now(),
+      demoOffsetMs: 0,
+      timer: null,
+      cues: slideDefs.map(function(_, i){ return cueTexts(i); }),
+      slides: slideDefs.map(function(d){
+        return { title: d.title || "", script: d.script || "",
+                 sentences: [], accumMs: 0, segStart: null };
+      })
+    };
+    session.slides[0].segStart = 0;
+    practiceSetupEl.hidden = true;
+    practiceReviewEl.hidden = true;
+    practiceTakesEl.hidden = true;
+    practiceLiveEl.hidden = false;
+    $("practiceBackBtn").disabled = true;
+    setPracticeInterim("");
+    renderLiveAll();
+    session.timer = setInterval(renderLiveMeta, 250);
+    practiceView.scrollTop = 0;
+  }
+  function renderLiveAll(){
+    if (!session) return;
+    var sl = session.slides[session.current];
+    $("liveSlideNo").textContent = "スライド " + (session.current + 1) + " / " + session.slides.length;
+    $("liveSlideTitle").textContent = sl.title || "";
+    $("liveModeNote").textContent = session.demo
+      ? "練習デモ中（サンプル発話が自動で流れ、スライドも自動で進みます）"
+      : "話してください。スライドが変わったら「次のスライド」か → キー";
+    var cues = session.cues[session.current] || [];
+    $("liveCue").innerHTML = cues.length
+      ? '<div class="cueCard"><h4>★ カンペ（前回までの★）</h4><ul>' +
+        cues.map(function(c){ return "<li>" + esc(c) + "</li>"; }).join("") + "</ul></div>"
+      : "";
+    $("liveScript").innerHTML = sl.script && sl.script.trim()
+      ? '<details class="scriptRef" open><summary>原稿（アドリブ判定の基準・判定は目安）</summary>' +
+        esc(sl.script) + "</details>"
+      : '<p class="emptyNote">このスライドは原稿なし：アドリブ判定はしません。発話はそのまま記録されます。</p>';
+    renderLiveSentences();
+    renderChips();
+    $("prevSlideBtn").disabled = session.demo || session.current === 0;
+    $("nextSlideBtn").disabled = session.demo || session.current >= session.slides.length - 1;
+    $("nextSlideBtn").textContent = session.current >= session.slides.length - 1
+      ? "最後のスライドです" : "次のスライド →";
+    renderLiveMeta();
+  }
+  function renderLiveSentences(){
+    if (!session) return;
+    var sl = session.slides[session.current];
+    $("liveSentences").innerHTML = sl.sentences.length
+      ? sl.sentences.map(function(s, i){ return sentenceHTML(s, session.current, i); }).join("")
+      : '<p class="emptyNote">このスライドの発話がここにたまります。' +
+        (sl.script && sl.script.trim() ? "原稿にない文はアドリブとして色付きます。" : "") + "</p>";
+  }
+  function renderChips(){
+    if (!session) return;
+    $("slideChips").innerHTML = session.slides.map(function(sl, i){
+      var cls = "slideChip" + (i === session.current ? " current" : (sl.sentences.length ? " done" : ""));
+      return '<button type="button" class="' + cls + '" data-chip="' + i + '"' +
+        (session.demo ? " disabled" : "") + ">" + (i + 1) +
+        (sl.title ? " " + esc(sl.title) : "") +
+        ' <span data-chip-time="' + i + '"></span></button>';
+    }).join("");
+    updateChipTimes();
+  }
+  function updateChipTimes(){
+    if (!session) return;
+    var now = elapsedMs();
+    session.slides.forEach(function(sl, i){
+      var el = practiceLiveEl.querySelector('[data-chip-time="' + i + '"]');
+      if (el) el.textContent = fmtTime(slideDurationMs(i, now) / 1000);
+    });
+  }
+  function renderLiveMeta(){
+    if (!session) return;
+    var now = elapsedMs();
+    var totalSec = now / 1000;
+    var diff = totalSec - session.targetSec;
+    $("liveSlideTime").textContent = fmtTime(slideDurationMs(session.current, now) / 1000);
+    $("liveTotalTime").innerHTML = fmtTime(totalSec) +
+      " <small>/ 目標 " + fmtTime(session.targetSec) + "</small>";
+    var diffEl = $("liveDiff");
+    diffEl.innerHTML = fmtDiff(diff) +
+      " <small>" + (diff > 0 ? "目標を超過" : "目標まであと " + fmtTime(-diff)) + "</small>";
+    diffEl.className = "v " + (diff > 0 ? "over" : "under");
+    var st = slideStats(session.slides[session.current]);
+    $("liveCounts").innerHTML = st.chars + "字 <small>フィラー" + st.fillers + "回" +
+      (session.slides[session.current].script.trim() ? "・アドリブ" + st.adlibs + "文" : "") + "</small>";    updateChipTimes();
+  }
+  function goToSlide(idx){
+    if (!session) return;
+    idx = Math.max(0, Math.min(session.slides.length - 1, idx));
+    if (idx === session.current) return;
+    var now = elapsedMs();
+    var cur = session.slides[session.current];
+    if (cur.segStart != null){ cur.accumMs += now - cur.segStart; cur.segStart = null; }
+    session.current = idx;
+    session.slides[idx].segStart = now;
+    setPracticeInterim("");
+    renderLiveAll();
+  }
+  function addPracticeSentence(text){
+    if (!session || !text) return;
+    var sl = session.slides[session.current];
+    sl.sentences.push({
+      text: text,
+      adlib: judgeAdlib(text, sl.script),
+      starred: isStarred(session.current, text)
+    });
+    renderLiveSentences();
+    renderChips();
+    renderLiveMeta();
+  }
+  $("prevSlideBtn").addEventListener("click", function(){ goToSlide(session.current - 1); });
+  $("nextSlideBtn").addEventListener("click", function(){ goToSlide(session.current + 1); });
+  $("slideChips").addEventListener("click", function(e){
+    var b = e.target.closest ? e.target.closest("[data-chip]") : null;
+    if (b && session && !session.demo) goToSlide(+b.getAttribute("data-chip"));
+  });
+  $("liveSentences").addEventListener("click", function(e){
+    var b = e.target.closest ? e.target.closest("[data-star-idx]") : null;
+    if (!b || !session) return;
+    var sent = session.slides[session.current].sentences[+b.getAttribute("data-star-idx")];
+    if (sent){ toggleStar(session.current, sent); renderLiveSentences(); }
+  });
+  function handlePracticeKey(e){
+    if (!session || session.demo) return;
+    if (e.key === "ArrowRight"){ e.preventDefault(); goToSlide(session.current + 1); }
+    else if (e.key === "ArrowLeft"){ e.preventDefault(); goToSlide(session.current - 1); }
+  }
+
+  /* ---------- 練習開始（マイク） ---------- */
+  $("practiceStartBtn").addEventListener("click", function(){
+    if (session) return;
+    if (!SR){
+      toast("このブラウザでは音声認識が使えません。Chrome / Edge で開くか、「練習デモ」で体験してください。");
+      return;
+    }
+    var count = ensureSetupSlides();
+    var defs = setupDraft.slides.slice(0, count).map(function(s, i){
+      return { title: (s.title || "").trim() || ("スライド" + (i + 1)), script: s.script || "" };
+    });
+    createSession(defs, Math.round((+setupDraft.targetMin || 5) * 60), false);
+    startListening();
+  });
+
+  /* ---------- 練習デモ（マイクなし） ---------- */
+  function demoSlideDefs(variant){
+    var scripts = [
+      "本日は、学生が重要文献を読んでこない問題について発表します。まず現状と、起きている問題を整理します。",
+      "参考文献の重視度を説明する時間がなく、卒論指導で同じ説明を繰り返しています。その結果、学生の理解度が低く、卒論のスタートが遅れています。",
+      "そこで、重要文献を先に提示し、読む理由を短く伝える仕組みを提案します。これにより、指導の時間を本質的な議論に使えるようになります。"
+    ];
+    var titles = ["導入", "課題", "提案とまとめ"];
+    var spoken = variant === 0 ? [
+      [["えー、本日は、学生が重要文献を読んでこない問題について発表します。", 7],
+       ["実は私自身も、最初は論文の読み方が分からなくて、かなり困りました。", 8],
+       ["まず現状と、起きている問題を整理します。", 6]],
+      [["あのー、参考文献の重視度を説明する時間がなく、卒論指導で同じ説明を繰り返しています。", 8],
+       ["教授の負担が増えて、授業と研究が分断されてしまうんですよね。", 7],
+       ["その結果、学生の理解度が低く、卒論のスタートが遅れています。", 7]],
+      [["えっと、そこで、重要文献を先に提示し、読む理由を短く伝える仕組みを提案します。", 8],
+       ["要するに、先生が毎回同じ説明をしなくて済むようにしたいんです。", 7],
+       ["これにより、指導の時間を本質的な議論に使えるようになります。", 7]]
+    ] : [
+      [["本日は、学生が重要文献を読んでこない問題について発表します。", 6],
+       ["私自身も最初は論文の読み方で困りました。", 5],
+       ["まず現状と問題を整理します。", 5]],
+      [["参考文献の重視度を説明する時間がなく、同じ説明を繰り返しています。", 6],
+       ["教授の負担が増え、授業と研究が分断されます。", 5],
+       ["その結果、理解度が低く、卒論のスタートが遅れます。", 5]],
+      [["そこで、重要文献と読む理由を先に伝える仕組みを提案します。", 6],
+       ["先生が同じ説明を繰り返さなくて済みます。", 5],
+       ["指導の時間を本質的な議論に使えます。", 5]]
+    ];
+    return titles.map(function(t, i){
+      return { title: t, script: scripts[i], spoken: spoken[i] };
+    });
+  }
+  function startDemo(){
+    if (session) return;
+    if (wantListening) stopListening();
+    if (testRunning) stopTest();
+    var variant = demoRunCount % 2;
+    demoRunCount++;
+    var defs = demoSlideDefs(variant);
+    createSession(defs, 60, true);
+    toast("練習デモを開始します。サンプル発話が自動で流れます（時間はサンプル値で進みます）。");
+    var steps = [];
+    defs.forEach(function(d, si){
+      d.spoken.forEach(function(pair){ steps.push({ slide: si, text: pair[0], sec: pair[1] }); });
+    });
+    var i = 0;
+    var next = function(){
+      if (!session || !session.demo) return;
+      if (i >= steps.length){
+        demoTimers.push(setTimeout(function(){ finishPractice(); }, 800));
+        return;
+      }
+      var step = steps[i++];
+      if (step.slide !== session.current) goToSlide(step.slide);
+      setPracticeInterim(step.text.slice(0, Math.ceil(step.text.length / 2)));
+      demoTimers.push(setTimeout(function(){
+        if (!session || !session.demo) return;
+        session.demoOffsetMs += step.sec * 1000;
+        setPracticeInterim("");
+        addPracticeSentence(step.text);
+        demoTimers.push(setTimeout(next, 550));
+      }, 650));
+    };
+    demoTimers.push(setTimeout(next, 600));
+  }
+  $("practiceDemoBtn").addEventListener("click", startDemo);
+  $("reviewDemoBtn").addEventListener("click", startDemo);
+
+  /* ---------- 終了・振り返り ---------- */
+  function finishPractice(){
+    if (!session) return;
+    demoTimers.forEach(clearTimeout);
+    demoTimers = [];
+    var now = elapsedMs();
+    var cur = session.slides[session.current];
+    if (cur.segStart != null){ cur.accumMs += now - cur.segStart; cur.segStart = null; }
+    if (session.timer) clearInterval(session.timer);
+    var wasDemo = session.demo;
+    if (!wasDemo && wantListening) stopListening();
+    currentTake = {
+      id: "take-" + Date.now() + "-" + Math.random().toString(36).slice(2, 9),
+      createdAt: new Date().toISOString(),
+      demo: wasDemo,
+      totalSec: Math.round(now / 1000),
+      targetSec: session.targetSec,
+      slides: session.slides.map(function(sl){
+        var st = slideStats(sl);
+        return {
+          title: sl.title, script: sl.script,
+          durationSec: Math.round(sl.accumMs / 1000),
+          charCount: st.chars, fillerCount: st.fillers,
+          sentences: sl.sentences.map(function(s){
+            return { text: s.text, adlib: s.adlib, starred: !!s.starred };
+          })
+        };
+      })
+    };
+    compareBaseId = takes.length ? takes[takes.length - 1].id : null;
+    currentTakeSaved = false;
+    session = null;
+    $("practiceBackBtn").disabled = false;
+    practiceLiveEl.hidden = true;
+    practiceSetupEl.hidden = true;
+    practiceReviewEl.hidden = false;
+    practiceTakesEl.hidden = false;
+    renderReview();
+    renderTakes();
+    practiceView.scrollTop = 0;
+    toast("練習が終わりました。アドリブと★を確認して、テイクを保存してください。");
+  }
+  $("finishPracticeBtn").addEventListener("click", finishPractice);
+
+  function takeTotals(t){
+    var chars = 0, fillers = 0, adlibs = 0;
+    t.slides.forEach(function(sl){
+      chars += sl.charCount; fillers += sl.fillerCount;
+      sl.sentences.forEach(function(s){ if (s.adlib === true) adlibs++; });
+    });
+    return { chars: chars, fillers: fillers, adlibs: adlibs };
+  }
+  function renderReview(){
+    if (!currentTake) return;
+    var t = currentTake, tot = takeTotals(t);
+    var diff = t.totalSec - t.targetSec;
+    $("reviewTitle").textContent = "振り返り" + (t.demo ? "（練習デモ）" : "") +
+      (currentTakeSaved ? " — " + fmtDate(t.createdAt) : "");
+    $("reviewSummary").textContent =
+      "合計 " + fmtTime(t.totalSec) + " / 目標 " + fmtTime(t.targetSec) +
+      "（差 " + fmtDiff(diff) + "、目標より" + (diff > 0 ? "長い" : diff < 0 ? "短い" : "ちょうど") + "）" +
+      " ・ 全体 " + tot.chars + "字 ・ フィラー " + tot.fillers + "回 ・ アドリブ " + tot.adlibs + "文" +
+      "。アドリブ判定は原稿との類似度による目安です。";
+    var saveBtn = $("saveTakeBtn");
+    saveBtn.disabled = currentTakeSaved;
+    saveBtn.textContent = currentTakeSaved ? "保存済みのテイクです" : "このテイクを保存";
+    $("backToSetupBtn").textContent = currentTakeSaved ? "準備に戻る" : "準備に戻る（未保存分は残りません）";
+    renderReviewSlides();
+    renderCompare();
+  }
+  function renderReviewSlides(){
+    if (!currentTake) return;
+    $("reviewSlides").innerHTML = currentTake.slides.map(function(sl, si){
+      var adlibs = sl.sentences.filter(function(s){ return s.adlib === true; }).length;
+      var hasScript = sl.script && sl.script.trim();
+      return '<div class="reviewSlide"><div class="rHead">' +
+        '<span class="rTitle">スライド' + (si + 1) + (sl.title ? " " + esc(sl.title) : "") + "</span>" +
+        '<span class="rMeta">' + fmtTime(sl.durationSec) + " ・ " + sl.charCount + "字 ・ フィラー" +
+          sl.fillerCount + "回" + (hasScript ? " ・ アドリブ" + adlibs + "文" : " ・ 原稿なし（アドリブ判定なし）") +
+        "</span></div>" +
+        (hasScript ? '<details class="scriptRef"><summary>原稿を見る</summary>' + esc(sl.script) + "</details>" : "") +
+        '<div class="sentList">' +
+        (sl.sentences.length
+          ? sl.sentences.map(function(s, i){ return sentenceHTML(s, si, i); }).join("")
+          : '<p class="emptyNote">このスライドでは発話が記録されませんでした。</p>') +
+        "</div></div>";
+    }).join("");
+  }
+  $("reviewSlides").addEventListener("click", function(e){
+    var b = e.target.closest ? e.target.closest("[data-star-idx]") : null;
+    if (!b || !currentTake) return;
+    var si = +b.getAttribute("data-star-slide");
+    var sent = currentTake.slides[si].sentences[+b.getAttribute("data-star-idx")];
+    if (sent){ toggleStar(si, sent); renderReviewSlides(); }
+  });
+  function deltaHTML(value, unit, goodWhenDown){
+    if (value === 0) return '<small>前回と同じ</small>';
+    var cls = "";
+    if (goodWhenDown) cls = value < 0 ? "deltaGood" : "deltaBad";
+    return '<small class="' + cls + '">前回比 ' + (value > 0 ? "+" : "−") +
+      Math.abs(value) + unit + "</small>";
+  }
+  function renderCompare(){
+    var area = $("compareArea");
+    var base = null;
+    takes.forEach(function(t){ if (t.id === compareBaseId) base = t; });
+    if (!currentTake || !base || base.id === currentTake.id){
+      area.innerHTML = '<p class="emptyNote">比較できる前回テイクはまだありません。' +
+        "このテイクを保存して、もう一度練習（またはデモ）すると、スライドごとの時間・フィラー・文字数の増減がここに出ます。</p>";
+      return;
+    }
+    var cur = currentTake;
+    var rows = '<div class="cmpGrid"><div class="cmpRow head"><span>スライド</span>' +
+      "<span>所要時間</span><span>フィラー</span><span>文字数</span></div>";
+    var curTot = takeTotals(cur), baseTot = takeTotals(base);
+    rows += '<div class="cmpRow"><span class="cTitle">合計</span>' +
+      '<span class="cVal">' + fmtTime(cur.totalSec) + deltaHTML(cur.totalSec - base.totalSec, "秒", false) + "</span>" +
+      '<span class="cVal">' + curTot.fillers + "回" + deltaHTML(curTot.fillers - baseTot.fillers, "回", true) + "</span>" +
+      '<span class="cVal">' + curTot.chars + "字" + deltaHTML(curTot.chars - baseTot.chars, "字", false) + "</span></div>";
+    var n = Math.max(cur.slides.length, base.slides.length);
+    for (var i = 0; i < n; i++){
+      var c = cur.slides[i], b = base.slides[i];
+      if (!c || !b){
+        rows += '<div class="cmpRow"><span class="cTitle">スライド' + (i + 1) +
+          '</span><span class="cVal">—<small>前回と枚数が違います</small></span></div>';
+        continue;
+      }
+      rows += '<div class="cmpRow"><span class="cTitle">スライド' + (i + 1) +
+        (c.title ? " " + esc(c.title) : "") + "</span>" +
+        '<span class="cVal">' + fmtTime(c.durationSec) + deltaHTML(c.durationSec - b.durationSec, "秒", false) + "</span>" +
+        '<span class="cVal">' + c.fillerCount + "回" + deltaHTML(c.fillerCount - b.fillerCount, "回", true) + "</span>" +
+        '<span class="cVal">' + c.charCount + "字" + deltaHTML(c.charCount - b.charCount, "字", false) + "</span></div>";
+    }
+    rows += "</div>";
+    area.innerHTML = '<p class="pHint" style="margin-bottom:2px">比較相手：前回テイク（' +
+      fmtDate(base.createdAt) + (base.demo ? "・デモ" : "") + "、合計 " + fmtTime(base.totalSec) + "）</p>" + rows;
+  }
+  $("saveTakeBtn").addEventListener("click", function(){
+    if (!currentTake || currentTakeSaved) return;
+    takes.push(currentTake);
+    saveJSON(LS_TAKES, takes);
+    currentTakeSaved = true;
+    renderReview();
+    renderTakes();
+    toast("テイクを保存しました。次回の練習で前回として比較できます。");
+  });
+  $("backToSetupBtn").addEventListener("click", function(){
+    practiceReviewEl.hidden = true;
+    practiceSetupEl.hidden = false;
+    practiceTakesEl.hidden = false;
+    renderSetup();
+    renderTakes();
+    practiceView.scrollTop = 0;
+  });
+
+  /* ---------- テイク一覧 ---------- */
+  function renderTakes(){
+    var list = $("takeList");
+    if (!takes.length){
+      list.innerHTML = '<p class="emptyNote">まだ保存したテイクはありません。練習（またはデモ）を終えて「このテイクを保存」を押すと、ここに残ります。</p>';
+      return;
+    }
+    list.innerHTML = takes.map(function(t, idx){
+      var tot = takeTotals(t);
+      return { idx: idx, html:
+        '<div class="takeItem"><div class="tMain">' +
+        '<div class="tDate">' + fmtDate(t.createdAt) + (t.demo ? "（デモ）" : "") + "</div>" +
+        '<div class="tMeta">合計 ' + fmtTime(t.totalSec) + " / 目標 " + fmtTime(t.targetSec) +
+          "（差 " + fmtDiff(t.totalSec - t.targetSec) + "）・ スライド" + t.slides.length +
+          "枚 ・ " + tot.chars + "字 ・ フィラー" + tot.fillers + "回 ・ アドリブ" + tot.adlibs + "文</div></div>" +
+        '<button type="button" class="pBtn" data-view-take="' + idx + '">記録を見る</button>' +
+        '<button type="button" class="pBtn danger" data-delete-take="' + idx + '">削除</button></div>' };
+    }).reverse().map(function(x){ return x.html; }).join("");
+  }
+  $("takeList").addEventListener("click", function(e){
+    var view = e.target.closest ? e.target.closest("[data-view-take]") : null;
+    var del = e.target.closest ? e.target.closest("[data-delete-take]") : null;
+    if (view){
+      var idx = +view.getAttribute("data-view-take");
+      currentTake = takes[idx];
+      currentTakeSaved = true;
+      compareBaseId = idx > 0 ? takes[idx - 1].id : null;
+      practiceSetupEl.hidden = true;
+      practiceLiveEl.hidden = true;
+      practiceReviewEl.hidden = false;
+      practiceTakesEl.hidden = false;
+      renderReview();
+      practiceReviewEl.scrollIntoView({ behavior: "smooth", block: "start" });
+    } else if (del){
+      var di = +del.getAttribute("data-delete-take");
+      if (del.getAttribute("data-armed") !== "1"){
+        del.setAttribute("data-armed", "1");
+        del.textContent = "本当に削除？";
+        setTimeout(function(){ if (del.isConnected){ del.removeAttribute("data-armed"); del.textContent = "削除"; } }, 3000);
+        return;
+      }
+      var removed = takes.splice(di, 1)[0];
+      saveJSON(LS_TAKES, takes);
+      if (currentTake && removed && currentTake.id === removed.id){
+        currentTake = null;
+        practiceReviewEl.hidden = true;
+        practiceSetupEl.hidden = false;
+        renderSetup();
+      }
+      renderTakes();
+      toast("テイクを削除しました。");
+    }
+  });
+
+  /* ---------- 書き出し ---------- */
+  function takeToText(t){
+    var tot = takeTotals(t);
+    var lines = [];
+    lines.push("練習メモ " + fmtDate(t.createdAt) + (t.demo ? "（練習デモ）" : ""));
+    lines.push("合計 " + fmtTime(t.totalSec) + " / 目標 " + fmtTime(t.targetSec) +
+      "（差 " + fmtDiff(t.totalSec - t.targetSec) + "）・ " + tot.chars +
+      "字 ・ フィラー" + tot.fillers + "回 ・ アドリブ" + tot.adlibs + "文");
+    lines.push("※アドリブ判定は原稿との類似度による目安です。★は次回のカンペに入る文です。");
+    t.slides.forEach(function(sl, i){
+      lines.push("");
+      lines.push("■ スライド" + (i + 1) + (sl.title ? " " + sl.title : "") +
+        "（" + fmtTime(sl.durationSec) + " ・ " + sl.charCount + "字 ・ フィラー" + sl.fillerCount + "回）");
+      if (sl.script && sl.script.trim()) lines.push("原稿：" + sl.script.trim());
+      else lines.push("原稿：なし（アドリブ判定なし）");
+      if (!sl.sentences.length) lines.push("（発話なし）");
+      sl.sentences.forEach(function(s){
+        lines.push((s.starred ? "★ " : "・ ") + (s.adlib === true ? "【アドリブ】" : "") + s.text);
+      });
+    });
+    return lines.join("\n");
+  }
+  $("exportTakeBtn").addEventListener("click", function(){
+    if (!currentTake) return;
+    var d = new Date(currentTake.createdAt);
+    var pad = function(n){ return (n < 10 ? "0" : "") + n; };
+    var name = "練習メモ-" + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) +
+               "-" + pad(d.getHours()) + pad(d.getMinutes()) + ".txt";
+    var blob = new Blob(["\uFEFF" + takeToText(currentTake) + "\n"], { type: "text/plain;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
+    toast(name + " を保存しました。");
+  });
+  $("copyTakeBtn").addEventListener("click", function(){
+    if (!currentTake) return;
+    var text = takeToText(currentTake);
+    var done = function(){ toast("練習記録をコピーしました。"); };
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done).catch(function(){ fallback(); });
+    } else fallback();
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); done(); }
+      catch (e) { toast("コピーできませんでした。「テキストで書き出し」をお使いください。"); }
+      ta.remove();
+    }
+  });
+
+  renderSetup();
+  renderTakes();
   render();
 })();
 </script>
